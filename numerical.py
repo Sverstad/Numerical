@@ -26,6 +26,12 @@ _STATUS_NAMES = {
   5: "internal error"
 }
 
+_size_t = ct.c_size_t
+_size_t_pointer = ct.POINTER(ct.c_size_t)
+_int = ct.c_int
+_unsigned = ct.c_uint
+_double_pointer = ct.POINTER(ct.c_double)
+
 _ls_functions = {
   "lu": _lib.lu_least_squares,
   "qr": _lib.qr_least_squares,
@@ -34,51 +40,51 @@ _ls_functions = {
 
 for func in _ls_functions.values():
   func.argtypes = [
-    ct.c_size_t,
-    ct.c_size_t,
-    ct.POINTER(ct.c_double),
-    ct.POINTER(ct.c_double),
-    ct.POINTER(ct.c_double)
+    _size_t,
+    _size_t,
+    _double_pointer,
+    _double_pointer,
+    _double_pointer
   ]
-  func.restype = ct.c_int
+  func.restype = _int
 
 _lib.sv_decomposition.argtypes = [
-  ct.c_size_t,
-  ct.c_size_t,
-  ct.c_size_t,
-  ct.POINTER(ct.c_double),
-  ct.POINTER(ct.c_double),
-  ct.POINTER(ct.c_double),
-  ct.POINTER(ct.c_double),
-  ct.c_uint
+  _size_t,
+  _size_t,
+  _size_t,
+  _double_pointer,
+  _double_pointer,
+  _double_pointer,
+  _double_pointer,
+  _unsigned
 ]
-_lib.sv_decomposition.restype = ct.c_int
+_lib.sv_decomposition.restype = _int
 
 _lib.qr_decomposition.argtypes = [
-  ct.c_size_t,
-  ct.c_size_t,
-  ct.POINTER(ct.c_double),
-  ct.POINTER(ct.c_double),
-  ct.POINTER(ct.c_double)
+  _size_t,
+  _size_t,
+  _double_pointer,
+  _double_pointer,
+  _double_pointer
 ]
-_lib.qr_decomposition.restype = ct.c_int
+_lib.qr_decomposition.restype = _int
 
 _lib.lu_decomposition.argtypes = [
-  ct.c_size_t,
-  ct.POINTER(ct.c_double),
-  ct.POINTER(ct.c_double),
-  ct.POINTER(ct.c_double),
-  ct.POINTER(ct.c_size_t)
+  _size_t,
+  _double_pointer,
+  _double_pointer,
+  _double_pointer,
+  _size_t_pointer
 ]
-_lib.lu_decomposition.restype = ct.c_int
+_lib.lu_decomposition.restype = _int
 
 _lib.lu_solver.argtypes = [
-  ct.c_size_t,
-  ct.POINTER(ct.c_double),
-  ct.POINTER(ct.c_double),
-  ct.POINTER(ct.c_double)
+  _size_t,
+  _double_pointer,
+  _double_pointer,
+  _double_pointer
 ]
-_lib.lu_solver.restype = ct.c_int
+_lib.lu_solver.restype = _int
 
 class NumericalError(RuntimeError):
   """Raised when a C numerical routine fails."""
@@ -137,9 +143,9 @@ def least_squares(A, b, method="qr"):
   status = func(
     n,
     m,
-    A.ctypes.data_as(ct.POINTER(ct.c_double)),
-    b.ctypes.data_as(ct.POINTER(ct.c_double)),
-    x.ctypes.data_as(ct.POINTER(ct.c_double))
+    A.ctypes.data_as(_double_pointer),
+    b.ctypes.data_as(_double_pointer),
+    x.ctypes.data_as(_double_pointer)
   )
 
   if status != 0:
@@ -178,10 +184,10 @@ def svd(A, max_sweeps=100):
     n,
     m,
     r,
-    A.ctypes.data_as(ct.POINTER(ct.c_double)),
-    U.ctypes.data_as(ct.POINTER(ct.c_double)),
-    sigma.ctypes.data_as(ct.POINTER(ct.c_double)),
-    V.ctypes.data_as(ct.POINTER(ct.c_double)),
+    A.ctypes.data_as(_double_pointer),
+    U.ctypes.data_as(_double_pointer),
+    sigma.ctypes.data_as(_double_pointer),
+    V.ctypes.data_as(_double_pointer),
     max_sweeps
   )
 
@@ -209,9 +215,9 @@ def qr(A):
   status = _lib.qr_decomposition(
     n,
     m,
-    A.ctypes.data_as(ct.POINTER(ct.c_double)),
-    Q.ctypes.data_as(ct.POINTER(ct.c_double)),
-    R.ctypes.data_as(ct.POINTER(ct.c_double))
+    A.ctypes.data_as(_double_pointer),
+    Q.ctypes.data_as(_double_pointer),
+    R.ctypes.data_as(_double_pointer)
   )
 
   if status != 0:
@@ -238,10 +244,10 @@ def lu(A):
 
   status = _lib.lu_decomposition(
     n,
-    A.ctypes.data_as(ct.POINTER(ct.c_double)),
-    L.ctypes.data_as(ct.POINTER(ct.c_double)),
-    U.ctypes.data_as(ct.POINTER(ct.c_double)),
-    perm.ctypes.data_as(ct.POINTER(ct.c_size_t))
+    A.ctypes.data_as(_double_pointer),
+    L.ctypes.data_as(_double_pointer),
+    U.ctypes.data_as(_double_pointer),
+    perm.ctypes.data_as(_size_t_pointer)
   )
 
   if status != 0:
@@ -271,9 +277,9 @@ def lu_solver(A, b):
 
   status = _lib.lu_solver(
     n,
-    A.ctypes.data_as(ct.POINTER(ct.c_double)),
-    b.ctypes.data_as(ct.POINTER(ct.c_double)),
-    x.ctypes.data_as(ct.POINTER(ct.c_double))
+    A.ctypes.data_as(_double_pointer),
+    b.ctypes.data_as(_double_pointer),
+    x.ctypes.data_as(_double_pointer)
   )
 
   if status != 0:
