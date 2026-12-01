@@ -11,7 +11,7 @@
  * ---------------------
  * Helper function that validates args
 */
-static inline bool valid_args(size_t n, size_t samples){
+static inline bool valid_args(size_t n, size_t samples) {
   return samples >= 2 &&
   n != 0 &&
   safe_allocation_size(n, samples) &&
