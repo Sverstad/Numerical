@@ -74,12 +74,7 @@ numerical_status lu_decomposition(
   }
 
   /* check allocation sizes for overflow */
-  if (
-    n > SIZE_MAX / sizeof(double) ||
-    n > SIZE_MAX / sizeof *U_work ||
-    n > SIZE_MAX / sizeof *L_work ||
-    n > SIZE_MAX / sizeof *perm_work
-  ) {
+  if (!all_safe_allocation_size(n, 4, sizeof(double), sizeof *U_work, sizeof *L_work, *perm_work)) {
     result = NUMERICAL_STATUS_ALLOCATION_FAILED;
     goto cleanup;
   }
@@ -294,13 +289,7 @@ numerical_status lu_solver(
     }
   }
 
-  if (
-    n > SIZE_MAX / sizeof(double) ||
-    n > SIZE_MAX / sizeof *L ||
-    n > SIZE_MAX / sizeof *U ||
-    n > SIZE_MAX / sizeof *perm ||
-    n > SIZE_MAX / sizeof *x_work
-  ) {
+  if (!all_safe_allocation_size(n, 5, sizeof(double), sizeof *L, sizeof *U, sizeof *perm, sizeof *x_work)) {
     return NUMERICAL_STATUS_ALLOCATION_FAILED;
   }
 
@@ -400,11 +389,7 @@ numerical_status lu_least_squares(
   }
 
   /* check allocation sizes for overflow */
-  if (
-    m > SIZE_MAX / sizeof(double) ||
-    m > SIZE_MAX / sizeof *AT_A ||
-    m > SIZE_MAX / sizeof *at_b
-  ) {
+  if (!all_safe_allocation_size(m, 3, sizeof(double), sizeof *AT_A, sizeof *at_b)) {
     result = NUMERICAL_STATUS_ALLOCATION_FAILED;
     goto cleanup;
   }

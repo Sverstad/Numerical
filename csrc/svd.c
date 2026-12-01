@@ -91,12 +91,9 @@ numerical_status sv_decomposition(
   }
 
   if (
-    m_work > SIZE_MAX / sizeof(double) ||
-    r > SIZE_MAX / sizeof(double) ||
-    n_work > SIZE_MAX / sizeof *B_work ||
-    n_work > SIZE_MAX / sizeof *U_work ||
-    r > SIZE_MAX / sizeof *sigma_work ||
-    m_work > SIZE_MAX / sizeof *V_work
+    !all_safe_allocation_size(m_work, 2, sizeof(double), sizeof sizeof *V_work) ||
+    !all_safe_allocation_size(r, 2, sizeof(double), sizeof *sigma_work) ||
+    !all_safe_allocation_size(n_work, 2, sizeof *B_work, sizeof *U_work)
   ) {
     result = NUMERICAL_STATUS_ALLOCATION_FAILED;
     goto cleanup;
@@ -416,12 +413,11 @@ numerical_status sv_least_squares(
 
   /* check allocation sizes for overflow */
   if (
-    m > SIZE_MAX / sizeof(double) ||
-    n > SIZE_MAX / sizeof *U ||
-    m > SIZE_MAX / sizeof *sigma ||
-    m > SIZE_MAX / sizeof *V ||
-    m > SIZE_MAX / sizeof *x_work_intermediate ||
-    m > SIZE_MAX / sizeof *x_work_final
+    !all_safe_allocation_size(
+      m, 5,
+      sizeof(double), sizeof *sigma, sizeof *V,
+      sizeof *x_work_intermediate , sizeof *x_work_final) ||
+    !safe_allocation_size(n, sizeof *U)
   ) {
     result = NUMERICAL_STATUS_ALLOCATION_FAILED;
     goto cleanup;

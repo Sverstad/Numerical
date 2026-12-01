@@ -55,11 +55,8 @@ numerical_status qr_decomposition(
 
   /* check allocation sizes for overflow */
   if (
-    n > SIZE_MAX / sizeof(double) ||
-    m > SIZE_MAX / sizeof(double) ||
-    n > SIZE_MAX / sizeof *v ||
-    n > SIZE_MAX / sizeof *Q_work ||
-    m > SIZE_MAX / sizeof *R_work
+    !all_safe_allocation_size(n, 3, sizeof(double), sizeof *v, sizeof *Q_work) ||
+    !all_safe_allocation_size(m, 2, sizeof(double), sizeof *R_work)
   ) {
     result = NUMERICAL_STATUS_ALLOCATION_FAILED;
     goto cleanup;
@@ -217,12 +214,8 @@ numerical_status qr_least_squares(
 
   /* check allocation sizes for overflow */
   if (
-    n > SIZE_MAX / sizeof(double) ||
-    m > SIZE_MAX / sizeof(double) ||
-    n > SIZE_MAX / sizeof *Q ||
-    m > SIZE_MAX / sizeof *R ||
-    m > SIZE_MAX / sizeof *qt_b ||
-    m > SIZE_MAX / sizeof *x_work
+    !all_safe_allocation_size(n, 2, sizeof(double), sizeof *Q) ||
+    !all_safe_allocation_size(m, 4, sizeof(double), sizeof *R, sizeof *qt_b, sizeof *x_work)
   ) {
     result = NUMERICAL_STATUS_ALLOCATION_FAILED;
     goto cleanup;
