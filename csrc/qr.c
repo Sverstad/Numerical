@@ -5,6 +5,7 @@
 #include <float.h>
 
 #include "numerical_status.h"
+#include "numerical_validate.h"
 
 
 
@@ -38,7 +39,7 @@ numerical_status qr_decomposition(
   double (*Q_work)[m] = NULL;
   double (*R_work)[m] = NULL;
 
-  if (m == 0 || n < m || A == NULL || Q == NULL || R == NULL) {
+  if (m == 0 || n < m || !all_nonnull(3, A, Q, R)) {
     result = NUMERICAL_STATUS_INVALID_ARGUMENT;
     goto cleanup;
   }
@@ -68,7 +69,7 @@ numerical_status qr_decomposition(
   Q_work = malloc(n * sizeof *Q_work);
   R_work = malloc(m * sizeof *R_work);
 
-  if (v == NULL || Q_work == NULL || R_work == NULL) {
+  if (!all_nonnull(3, v, Q_work, R_work)) {
     result = NUMERICAL_STATUS_ALLOCATION_FAILED;
     goto cleanup;
   }
@@ -202,7 +203,7 @@ numerical_status qr_least_squares(
   double *qt_b = NULL;
   double *x_work = NULL;
 
-  if (m == 0 || n < m || b == NULL || x == NULL) {
+  if (m == 0 || n < m || !all_nonnull(2, b, x)) {
     result = NUMERICAL_STATUS_INVALID_ARGUMENT;
     goto cleanup;
   }
@@ -232,7 +233,7 @@ numerical_status qr_least_squares(
   qt_b = malloc(m * sizeof *qt_b);
   x_work = malloc(m * sizeof *x_work);
 
-  if (Q == NULL || R == NULL || qt_b == NULL || x_work == NULL) {
+  if (!all_nonnull(4, Q, R, qt_b, x_work)) {
     result = NUMERICAL_STATUS_ALLOCATION_FAILED;
     goto cleanup;
   }

@@ -5,7 +5,7 @@
 #include <float.h>
 
 #include "numerical_status.h"
-
+#include "numerical_validate.h"
 
 
 /*
@@ -59,7 +59,7 @@ numerical_status lu_decomposition(
   double (*L_work)[n] = NULL;
   size_t *perm_work = NULL;
 
-  if (n == 0 || A == NULL || L == NULL || U == NULL || perm == NULL) {
+  if (n == 0 || !all_nonnull(4, A, L, U, perm)) {
     result = NUMERICAL_STATUS_INVALID_ARGUMENT;
     goto cleanup;
   }
@@ -88,7 +88,7 @@ numerical_status lu_decomposition(
   U_work = malloc(n * sizeof *U_work);
   perm_work = malloc(n * sizeof *perm_work);
 
-  if (L_work == NULL || U_work == NULL || perm_work == NULL) {
+  if (!all_nonnull(3, L_work, U_work, perm_work)) {
     result = NUMERICAL_STATUS_ALLOCATION_FAILED;
     goto cleanup;
   }
@@ -283,7 +283,7 @@ numerical_status lu_solver(
   size_t *perm = NULL;
   double *x_work = NULL;
 
-  if (n == 0 || b == NULL || x == NULL) {
+  if (n == 0 || !all_nonnull(2, b, x)) {
     return NUMERICAL_STATUS_INVALID_ARGUMENT;
   }
 
@@ -309,7 +309,7 @@ numerical_status lu_solver(
   perm = malloc(n * sizeof *perm);
   x_work = malloc(n * sizeof *x_work);
 
-  if (L == NULL || U == NULL || perm == NULL || x_work == NULL) {
+  if (!all_nonnull(4, L, U, perm, x_work)) {
     result = NUMERICAL_STATUS_ALLOCATION_FAILED;
     goto cleanup;
   }
@@ -381,7 +381,7 @@ numerical_status lu_least_squares(
   double (*AT_A)[m] = NULL;
   double *at_b = NULL;
 
-  if (m == 0 || n < m || A == NULL || b == NULL || x == NULL) {
+  if (m == 0 || n < m || !all_nonnull(3, A, b, x)) {
     result = NUMERICAL_STATUS_INVALID_ARGUMENT;
     goto cleanup;
   }
@@ -412,7 +412,7 @@ numerical_status lu_least_squares(
   AT_A = malloc(m * sizeof *AT_A);
   at_b = malloc(m * sizeof *at_b);
 
-  if (AT_A == NULL || at_b == NULL) {
+  if (!all_nonnull(2, AT_A, at_b)) {
     result = NUMERICAL_STATUS_ALLOCATION_FAILED;
     goto cleanup;
   }

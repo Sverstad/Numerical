@@ -6,6 +6,7 @@
 #include <stdbool.h>
 
 #include "numerical_status.h"
+#include "numerical_validate.h"
 
 
 
@@ -69,7 +70,7 @@ numerical_status sv_decomposition(
   double (*V_work)[r] = NULL;
 
   if (n == 0 || m == 0 || r != (n < m ? n : m) ||
-      max_sweeps == 0 || A == NULL || U == NULL || sigma == NULL || V == NULL) {
+      max_sweeps == 0 || !all_nonnull(4, A, U, sigma, V)) {
     result = NUMERICAL_STATUS_INVALID_ARGUMENT;
     goto cleanup;
   }
@@ -106,7 +107,7 @@ numerical_status sv_decomposition(
   sigma_work = malloc(r * sizeof *sigma_work);
   V_work = malloc(m_work * sizeof *V_work);
 
-  if (B_work == NULL || U_work == NULL || sigma_work == NULL || V_work == NULL) {
+  if (!all_nonnull(4, B_work, U_work, sigma_work, V_work)) {
     result = NUMERICAL_STATUS_ALLOCATION_FAILED;
     goto cleanup;
   }
@@ -401,7 +402,7 @@ numerical_status sv_least_squares(
   double *x_work_intermediate = NULL;
   double *x_work_final = NULL;
 
-  if (m == 0 || n < m || A == NULL || b == NULL || x == NULL) {
+  if (m == 0 || n < m || !all_nonnull(3, A, b, x)) {
     result = NUMERICAL_STATUS_INVALID_ARGUMENT;
     goto cleanup;
   }
@@ -432,8 +433,7 @@ numerical_status sv_least_squares(
   x_work_intermediate = malloc(m * sizeof *x_work_intermediate);
   x_work_final = malloc(m * sizeof *x_work_final);
 
-  if (U == NULL || sigma == NULL || V == NULL ||
-    x_work_intermediate == NULL || x_work_final == NULL) {
+  if (!all_nonnull(5, U, sigma, V, x_work_intermediate, x_work_final)) {
     result = NUMERICAL_STATUS_ALLOCATION_FAILED;
     goto cleanup;
   }
