@@ -1,0 +1,11 @@
+# Build artifacts
+*.o
+*.d
+*.so
+*.dylib
+*.dll
+__pycache__/
+
+
+# Local settings
+.vscode/
