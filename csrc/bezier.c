@@ -25,7 +25,12 @@ static inline bool valid_args(size_t n, size_t samples) {
  * ----------------------
  * Bernstein bezier implemented in 1D
 */
-static inline void bernstein1D(const double *x, const size_t i, const size_t samples, double *p) {
+static inline void bernstein1D(
+  const double *x,
+  const size_t i,
+  const size_t samples,
+  double *p
+) {
   const double a = x[0];
   const double b = 3 * (x[1] - x[0]);
   const double c = 3 * (x[2] - x[1]) - b;
@@ -47,7 +52,12 @@ static inline void bernstein1D(const double *x, const size_t i, const size_t sam
  * -------------------------
  * De Casteljau's algorithm implemented in 1D
 */
-static inline void de_casteljau1D(const double *x, const size_t i, const size_t samples, double *p) {
+static inline void de_casteljau1D(
+  const double *x,
+  const size_t i,
+  const size_t samples,
+  double *p
+) {
   size_t offset = samples * i;
   for (size_t j = 0; j < samples; j++) {
     const double t = j / (double)(samples - 1);
