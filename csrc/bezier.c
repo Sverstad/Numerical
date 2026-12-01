@@ -76,7 +76,6 @@ static inline void de_casteljau1D(
 
 
 
-
 /*
  * Function:  bernstein
  * --------------------
