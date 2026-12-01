@@ -20,4 +20,23 @@ static inline bool all_nonnull(size_t n, ...) {
   return true;
 }
 
+static inline bool safe_allocation_size(size_t n, size_t objectsize){
+  return objectsize == 0 || n <= SIZE_MAX / objectsize;
+}
+
+static inline bool all_safe_allocation_size(size_t n, size_t m, ...){
+  va_list args;
+  va_start(args, m);
+
+  for (size_t i = 0; i < m; i++) {
+    if (!safe_allocation_size(n, va_arg(args, size_t))) {
+      va_end(args);
+      return false;
+    }
+  }
+
+  va_end(args);
+  return true;
+}
+
 #endif
