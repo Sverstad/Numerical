@@ -5,7 +5,7 @@
 #include <stdarg.h>
 #include <stdbool.h>
 
-static inline int all_nonnull(size_t n, ...) {
+static inline bool all_nonnull(size_t n, ...) {
   va_list args;
   va_start(args, n);
 
