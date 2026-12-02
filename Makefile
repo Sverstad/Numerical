@@ -4,7 +4,7 @@ LDFLAGS = -shared
 LDLIBS =
 
 SRC_DIR = csrc
-SOURCES = $(SRC_DIR)/lu.c $(SRC_DIR)/qr.c $(SRC_DIR)/svd.c $(SRC_DIR)/bezier.c
+SOURCES = $(SRC_DIR)/lu.c $(SRC_DIR)/qr.c $(SRC_DIR)/svd.c $(SRC_DIR)/bezier.c $(SRC_DIR)/interpolation.c $(SRC_DIR)/quadrature.c $(SRC_DIR)/ode.c
 OBJECTS = $(SOURCES:.c=.o)
 DEPS = $(OBJECTS:.o=.d)
 
