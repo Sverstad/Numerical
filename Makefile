@@ -12,7 +12,8 @@ SOURCES = $(SRC_DIR)/lu.c \
           $(SRC_DIR)/bezier.c \
           $(SRC_DIR)/interpolation.c \
           $(SRC_DIR)/quadrature.c \
-          $(SRC_DIR)/ode.c
+          $(SRC_DIR)/ode.c \
+					%(SRC_DIR)/derivatives.c
 
 OBJECTS = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SOURCES))
 DEPS = $(OBJECTS:.o=.d)
