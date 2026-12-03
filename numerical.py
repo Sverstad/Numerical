@@ -140,6 +140,23 @@ _lib.chebyshev_nodes.restype = _int
 
 
 
+_quadrature_functions = {
+  "trapez": _lib.trapez,
+  "simpsons": _lib.simpsons
+}
+
+for func in _quadrature_functions.values():
+  func.argtypes = [
+    ct.CFUNCTYPE(_double, _double),
+    _size_t,
+    _double,
+    _double,
+    _double_pointer
+  ]
+  func.restype = _int
+
+
+
 def _as_matrix(A):
   A = np.ascontiguousarray(A, dtype=np.float64)
 
@@ -466,11 +483,11 @@ def interpolation(x, y, samples, method="newton"):
 
 
 def chebyshev_nodes(start, end, n):
-  if isinstance(start, (bool, np.bool_)) or not isinstance(start, (float, np.floating)):
-    raise TypeError("start must be a float")
+  if isinstance(start, (bool, np.bool_)) or not isinstance(start, (int, float, np.integer, np.floating)):
+    raise TypeError("start must be a real number")
   
-  if isinstance(end, (bool, np.bool_)) or not isinstance(end, (float, np.floating)):
-    raise TypeError("end must be a float")
+  if isinstance(end, (bool, np.bool_)) or not isinstance(end, (int, float, np.integer, np.floating)):
+    raise TypeError("end must be a real number")
 
   if not np.isfinite(start) or not np.isfinite(end):
     raise ValueError("start and end must be finite")
@@ -501,3 +518,57 @@ def chebyshev_nodes(start, end, n):
     ) from None
 
   return nodes
+
+
+
+def quadrature(f, n, a, b, method="trapez"):
+  if not callable(f):
+    raise TypeError("f must be callable")
+
+  f = ct.CFUNCTYPE(_double, _double)(f)
+
+  if isinstance(a, (bool, np.bool_)) or not isinstance(a, (int, float, np.integer, np.floating)):
+    raise TypeError("a must be a real number")
+  
+  if isinstance(b, (bool, np.bool_)) or not isinstance(b, (int, float, np.integer, np.floating)):
+    raise TypeError("b must be a real number")
+
+  a = float(a)
+  b = float(b)
+
+  if not np.isfinite(a) or not np.isfinite(b):
+    raise ValueError("a and b must be finite")
+  
+  if isinstance(n, (bool, np.bool_)) or not isinstance(n, (int, np.integer)):
+    raise TypeError("n must be an integer")
+  
+  if n <= 0:
+    raise ValueError("n must be greater than 0")
+
+  if not isinstance(method, str):
+    raise TypeError("method must be a string")
+  method = method.lower()
+
+  try:
+    func = _quadrature_functions[method]
+  except KeyError:
+    raise ValueError("method must be 'trapez' or 'simpsons'") from None
+
+  area = np.empty(1, dtype=np.float64)
+
+  status = func(
+    f,
+    n,
+    a,
+    b,
+    area.ctypes.data_as(_double_pointer)
+  )
+
+  if status != 0:
+    description = _STATUS_NAMES.get(status, "unknown status")
+    raise NumericalError(
+      f"quadrature failed: {description} "
+      f"(status={status})"
+    ) from None
+
+  return float(area[0])
