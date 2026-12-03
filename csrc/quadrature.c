@@ -21,6 +21,10 @@ numerical_status trapez(double (*f)(double), size_t n, double a, double b, doubl
 
   *area *= h;
 
+  if (!isfinite(*area)) {
+    return NUMERICAL_STATUS_NUMERICAL_FAILURE;
+  }
+
   return NUMERICAL_STATUS_SUCCESS;
 }
 
@@ -43,6 +47,10 @@ numerical_status simpsons(double (*f)(double), size_t n, double a, double b, dou
   }
 
   *area *= h/3;
+
+  if (!isfinite(*area)) {
+    return NUMERICAL_STATUS_NUMERICAL_FAILURE;
+  }
 
   return NUMERICAL_STATUS_SUCCESS;
 }
