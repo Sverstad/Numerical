@@ -4,15 +4,24 @@ LDFLAGS = -shared
 LDLIBS =
 
 SRC_DIR = csrc
-SOURCES = $(SRC_DIR)/lu.c $(SRC_DIR)/qr.c $(SRC_DIR)/svd.c $(SRC_DIR)/bezier.c $(SRC_DIR)/interpolation.c $(SRC_DIR)/quadrature.c $(SRC_DIR)/ode.c
-OBJECTS = $(SOURCES:.c=.o)
+BUILD_DIR = build
+
+SOURCES = $(SRC_DIR)/lu.c \
+          $(SRC_DIR)/qr.c \
+          $(SRC_DIR)/svd.c \
+          $(SRC_DIR)/bezier.c \
+          $(SRC_DIR)/interpolation.c \
+          $(SRC_DIR)/quadrature.c \
+          $(SRC_DIR)/ode.c
+
+OBJECTS = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SOURCES))
 DEPS = $(OBJECTS:.o=.d)
 
 -include $(DEPS)
 
 ifeq ($(OS),Windows_NT)
 # Windows
-TARGET = numerical.dll
+TARGET = $(BUILD_DIR)/numerical.dll
 LDFLAGS += -shared
 
 else
@@ -20,14 +29,14 @@ UNAME_S := $(shell uname -s)
 
 ifeq ($(UNAME_S),Darwin)
 # macOS
-TARGET = libnumerical.dylib
+TARGET = $(BUILD_DIR)/libnumerical.dylib
 CFLAGS += -fPIC
 LDFLAGS += -dynamiclib
 LDLIBS += -lm
 
 else ifeq ($(UNAME_S),Linux)
 # Linux
-TARGET = libnumerical.so
+TARGET = $(BUILD_DIR)/libnumerical.so
 CFLAGS += -fPIC
 LDFLAGS += -shared
 LDLIBS += -lm
@@ -45,15 +54,20 @@ all: $(TARGET)
 $(TARGET): $(OBJECTS)
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
-$(SRC_DIR)/%.o: $(SRC_DIR)/%.c
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
+ifeq ($(OS),Windows_NT)
+	if not exist "$(BUILD_DIR)" mkdir "$(BUILD_DIR)"
+else
+	mkdir -p $(BUILD_DIR)
+endif
 	$(CC) $(CFLAGS) -c $< -o $@
 
 ifeq ($(OS),Windows_NT)
 clean:
-	cmd.exe /C "del /Q $(subst /,\,$(OBJECTS) $(DEPS)) $(TARGET) 2>nul"
+	cmd.exe /C "if exist $(BUILD_DIR) rmdir /S /Q $(BUILD_DIR)"
 else
 clean:
-	rm -f $(OBJECTS) $(DEPS) $(TARGET)
+	rm -rf $(BUILD_DIR)
 endif
 
 rebuild:

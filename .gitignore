@@ -1,9 +1,5 @@
 # Build artifacts
-*.o
-*.d
-*.so
-*.dylib
-*.dll
+build/
 __pycache__/
 
 
