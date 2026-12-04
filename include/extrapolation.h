@@ -67,7 +67,6 @@ numerical_status richardson(
  *   - d1 is calculated using step size h/2.
  *   - d2 is calculated using step size h.
  *   - Both estimates have a leading error term proportional to h^(2*k).
- *   - k is positive.
  *
  * Outputs:
  *   extrapolation contains the calculated derivative.
@@ -77,9 +76,10 @@ numerical_status richardson(
  *   NUMERICAL_STATUS_INVALID_ARGUMENT if an argument is invalid.
  *   NUMERICAL_STATUS_NUMERICAL_FAILURE if the computed derivative is non-finite.
  */
-numerical_status romberg(double d1,
+numerical_status romberg(
+  double d1,
   double d2,
-  double k,
+  unsigned k,
   double *extrapolation
 );
 
