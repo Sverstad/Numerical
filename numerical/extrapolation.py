@@ -1,0 +1,68 @@
+import numpy as np
+
+from .core import (
+  _check_status,
+  _lib,
+  _double_pointer
+)
+
+
+
+def richardson(d1, d2):
+  if isinstance(d1, (bool, np.bool_)) or not isinstance(d1, (int, float, np.integer, np.floating)):
+    raise TypeError("d1 must be a real number")
+
+  if isinstance(d2, (bool, np.bool_)) or not isinstance(d2, (int, float, np.integer, np.floating)):
+    raise TypeError("d2 must be a real number")
+
+  d1 = float(d1)
+  d2 = float(d2)
+
+  if not np.isfinite(d1) or not np.isfinite(d2):
+    raise ValueError("d1 and d2 must be finite")
+
+  extrapolation = np.empty(1, dtype=np.float64)
+  
+  status = _lib.richardson(
+    d1,
+    d2,
+    extrapolation.ctypes.data_as(_double_pointer)
+  )
+
+  _check_status(status, "extrapolation")
+
+  return float(extrapolation[0])
+
+
+
+def romberg(d1, d2, k):
+  if isinstance(d1, (bool, np.bool_)) or not isinstance(d1, (int, float, np.integer, np.floating)):
+    raise TypeError("d1 must be a real number")
+
+  if isinstance(d2, (bool, np.bool_)) or not isinstance(d2, (int, float, np.integer, np.floating)):
+    raise TypeError("d2 must be a real number")
+
+  d1 = float(d1)
+  d2 = float(d2)
+
+  if not np.isfinite(d1) or not np.isfinite(d2):
+    raise ValueError("d1 and d2 must be finite")
+
+  if isinstance(k, (bool, np.bool_)) or not isinstance(k, (int, np.integer)):
+    raise TypeError("k must be an integer")
+
+  if not 1 <= k <= 2**32 - 1:
+    raise ValueError("k must be between 1 and 2**32 - 1")
+
+  extrapolation = np.empty(1, dtype=np.float64)
+  
+  status = _lib.romberg(
+    d1,
+    d2,
+    k,
+    extrapolation.ctypes.data_as(_double_pointer)
+  )
+
+  _check_status(status, "extrapolation")
+
+  return float(extrapolation[0])
