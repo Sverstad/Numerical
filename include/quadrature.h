@@ -1,5 +1,5 @@
-#ifndef SVD_H
-#define SVD_H
+#ifndef QUADRATURE_H
+#define QUADRATURE_H
 
 #include <stddef.h>
 
