@@ -1,5 +1,5 @@
 CC = gcc
-CFLAGS = -O2 -Wall -Wextra -std=c11 -MMD -MP -Iinclude
+CFLAGS = -O2 -Wall -Wextra -std=c11 -MMD -MP -Iinclude -Iinternal
 LDFLAGS = -shared
 LDLIBS =
 

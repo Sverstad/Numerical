@@ -4,15 +4,10 @@
 #include <stdint.h>
 #include <float.h>
 
-#include "numerical_status.h"
+#include "lu.h"
 #include "numerical_validate.h"
 
 
-/*
- * Function:  swap_rows 
- * --------------------
- * Helper function that swaps two rows in a matrix
-*/
 static inline void swap_rows(
   size_t row_width,
   size_t swapped_elements,
@@ -29,24 +24,6 @@ static inline void swap_rows(
 
 
 
-/*
- * Function:  lu_decomposition 
- * ---------------------------
- * Computes the LU decomposition of an n by n matrix A
- * 
- * Requirements:
- *   n > 0 (precondition)
- *   A, L, U, and perm must reference valid, appropriately sized arrays (precondition)
- *   The memory regions occupied by A, L, U, and perm do not overlap (precondition)
- * 
- * Outputs:
- *   U is n by n
- *   L is n by n
- *   perm contains n elements
- *   U, L, and perm remain unchanged on failure
- * 
- * Returns: an appropriate status code
-*/
 numerical_status lu_decomposition(
   size_t n,
   const double (*A)[n],
@@ -190,11 +167,6 @@ cleanup:
 
 
 
-/*
- * Function:  forward_substitution 
- * -------------------------------
- * Function that solves Lx = b
-*/
 static inline void forward_substitution(
   size_t n,
   const double (*L)[n],
@@ -219,11 +191,6 @@ static inline void forward_substitution(
 
 
 
-/*
- * Function:  back_substitution 
- * ----------------------------
- * Function that solves Ux = b
-*/
 static inline void back_substitution(
   size_t n,
   const double (*U)[n],
@@ -248,24 +215,6 @@ static inline void back_substitution(
 
 
 
-/*
- * Function:  lu_solver 
- * ----------------------------
- * Function that solves Ax = b using LU decomposition
- * 
- * Requirements:
- *   A is n by n
- *   n != 0 (precondition)
- *   A, b, and x must reference valid, appropriately sized arrays (precondition)
- *   The memory regions occupied by A, and b and x do not overlap (precondition)
- *   b and x can refrence overlapping regions
- * 
- * Outputs:
- *   x contains n elements
- *   x remains unchanged on failure
- * 
- * Returns: an appropriate status code
-*/
 numerical_status lu_solver(
   size_t n,
   const double (*A)[n],
@@ -341,24 +290,6 @@ cleanup:
 
 
 
-/*
- * Function:  lu_least_squares 
- * ---------------------------
- * Computes the least squares solution for an n by m matrix A
- * and an n element vector b using normal equations and LU decomposition
- * 
- * Requirements:
- *   n >= m
- *   m > 0 (precondition)
- *   A, b, and x must reference valid, appropriately sized arrays (precondition)
- *   The memory regions occupied by A, b, and x do not overlap (precondition)
- * 
- * Outputs:
- *   x contains m elements
- *   x remains unchanged on failure
- * 
- * Returns: an appropriate status code
-*/
 numerical_status lu_least_squares(
   size_t n,
   size_t m,
