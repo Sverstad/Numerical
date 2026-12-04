@@ -157,6 +157,24 @@ for func in _quadrature_functions.values():
 
 
 
+_lib.three_point_first.argtypes = [
+  ct.CFUNCTYPE(_double, _double),
+  _double,
+  _double,
+  _double_pointer
+]
+_lib.three_point_first.restype = _int
+
+_lib.three_point_second.argtypes = [
+  ct.CFUNCTYPE(_double, _double),
+  _double,
+  _double,
+  _double_pointer
+]
+_lib.three_point_second.restype = _int
+
+
+
 def _as_matrix(A):
   A = np.ascontiguousarray(A, dtype=np.float64)
 
@@ -572,3 +590,85 @@ def quadrature(f, n, a, b, method="trapez"):
     ) from None
 
   return float(area[0])
+
+
+
+def first_derivative(f, x, h):
+  if not callable(f):
+    raise TypeError("f must be callable")
+
+  f = ct.CFUNCTYPE(_double, _double)(f)
+
+  if isinstance(x, (bool, np.bool_)) or not isinstance(x, (int, float, np.integer, np.floating)):
+    raise TypeError("x must be a real number")
+
+  if isinstance(h, (bool, np.bool_)) or not isinstance(h, (int, float, np.integer, np.floating)):
+    raise TypeError("h must be a real number")
+
+  x = float(x)
+  h = float(h)
+
+  if not np.isfinite(x) or not np.isfinite(h):
+    raise ValueError("x and h must be finite")
+
+  if h <= 0:
+    raise ValueError("h must be greater than 0")
+
+  derivative = np.empty(1, dtype=np.float64)
+
+  status = _lib.three_point_first(
+    f,
+    x,
+    h,
+    derivative.ctypes.data_as(_double_pointer)
+  )
+
+  if status != 0:
+    description = _STATUS_NAMES.get(status, "unknown status")
+    raise NumericalError(
+      f"derivative failed: {description} "
+      f"(status={status})"
+    ) from None
+
+  return float(derivative[0])
+
+
+
+def second_derivative(f, x, h):
+  if not callable(f):
+    raise TypeError("f must be callable")
+
+  f = ct.CFUNCTYPE(_double, _double)(f)
+
+  if isinstance(x, (bool, np.bool_)) or not isinstance(x, (int, float, np.integer, np.floating)):
+    raise TypeError("x must be a real number")
+
+  if isinstance(h, (bool, np.bool_)) or not isinstance(h, (int, float, np.integer, np.floating)):
+    raise TypeError("h must be a real number")
+
+  x = float(x)
+  h = float(h)
+
+  if not np.isfinite(x) or not np.isfinite(h):
+    raise ValueError("x and h must be finite")
+
+  if h <= 0:
+    raise ValueError("h must be greater than 0")
+
+  derivative = np.empty(1, dtype=np.float64)
+
+  status = _lib.three_point_second(
+    f,
+    x,
+    h,
+    derivative.ctypes.data_as(_double_pointer)
+  )
+
+  if status != 0:
+    description = _STATUS_NAMES.get(status, "unknown status")
+    raise NumericalError(
+      f"derivative failed: {description} "
+      f"(status={status})"
+    ) from None
+
+  return float(derivative[0])
