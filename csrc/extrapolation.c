@@ -24,7 +24,7 @@ numerical_status richardson(double d1, double d2, double *extrapolation) {
 
 
 numerical_status romberg(double d1, double d2, unsigned k, double *extrapolation) {
-  if (extrapolation == NULL || !isfinite(d1) || !isfinite(d2) || !isfinite(k)) {
+  if (extrapolation == NULL || !isfinite(d1) || !isfinite(d2)) {
     return NUMERICAL_STATUS_INVALID_ARGUMENT;
   }
 
