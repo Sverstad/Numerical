@@ -33,6 +33,12 @@ _unsigned = ct.c_uint
 _double = ct.c_double
 _double_pointer = ct.POINTER(ct.c_double)
 _double_func = ct.CFUNCTYPE(_double, _double)
+_ode_func = ct.CFUNCTYPE(
+  ct.c_bool,
+  _double,
+  _double_pointer,
+  _double_pointer
+)
 
 class NumericalError(RuntimeError):
   """Raised when a C numerical routine fails."""
@@ -226,3 +232,22 @@ _lib.romberg.argtypes = [
   _double_pointer
 ]
 _lib.romberg.restype = _int
+
+
+
+_ode_functions = {
+  "euler": _lib.euler,
+  "rk4": _lib.rk4
+}
+
+for func in _ode_functions.values():
+  func.argtypes = [
+    _size_t,
+    _ode_func,
+    _double_pointer,
+    _double,
+    _double,
+    _size_t,
+    _double_pointer
+  ]
+  func.restype = _int

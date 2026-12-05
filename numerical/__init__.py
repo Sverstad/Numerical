@@ -29,6 +29,10 @@ from .linalg import (
   lu_solver
 )
 
+from .ode import (
+  ode
+)
+
 from .quadrature import (
   quadrature
 )
@@ -36,6 +40,8 @@ from .quadrature import (
 
 
 __all__ = [
+  "NumericalError",
+
   "bezier",
 
   "first_derivative",
@@ -53,7 +59,7 @@ __all__ = [
   "lu",
   "lu_solver",
 
-  "quadrature",
+  "ode",
 
-  "NumericalError",
+  "quadrature",
 ]
