@@ -12,11 +12,13 @@ numerical_status three_point_first(double (*f)(double), double x, double h, doub
     return NUMERICAL_STATUS_INVALID_ARGUMENT;
   }
 
-  *derivative = (f(x + h) - f(x - h)) / (2*h);
+  double derivative_work = (f(x + h) - f(x - h)) / (2*h);
 
-  if (!isfinite(*derivative)) {
+  if (!isfinite(derivative_work)) {
     return NUMERICAL_STATUS_NUMERICAL_FAILURE;
   }
+
+  *derivative = derivative_work;
 
   return NUMERICAL_STATUS_SUCCESS;
 }
@@ -28,11 +30,13 @@ numerical_status three_point_second(double (*f)(double), double x, double h, dou
     return NUMERICAL_STATUS_INVALID_ARGUMENT;
   }
 
-  *derivative = (f(x + h) + f(x - h) - 2*f(x)) / (h*h);
+  double derivative_work = (f(x + h) + f(x - h) - 2*f(x)) / (h*h);
 
-  if (!isfinite(*derivative)) {
+  if (!isfinite(derivative_work)) {
     return NUMERICAL_STATUS_NUMERICAL_FAILURE;
   }
+
+  *derivative = derivative_work;
 
   return NUMERICAL_STATUS_SUCCESS;
 }

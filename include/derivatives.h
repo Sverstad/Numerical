@@ -32,6 +32,8 @@
  *
  * Outputs:
  *   derivative contains the calculated derivative.
+ * 
+ *   Outputs remain unchanged on failure.
  *
  * Returns:
  *   NUMERICAL_STATUS_SUCCESS on success.
@@ -72,6 +74,8 @@ numerical_status three_point_first(
  *
  * Outputs:
  *   derivative contains the calculated derivative.
+ * 
+ *   Outputs remain unchanged on failure.
  *
  * Returns:
  *   NUMERICAL_STATUS_SUCCESS on success.
