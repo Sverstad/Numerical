@@ -7,18 +7,20 @@ SRC_DIR = csrc
 BUILD_DIR = build
 SHARED_LIB_DIR = numerical/lib
 
-SOURCES = $(SRC_DIR)/lu.c \
-          $(SRC_DIR)/qr.c \
-          $(SRC_DIR)/svd.c \
-          $(SRC_DIR)/bezier.c \
-          $(SRC_DIR)/interpolation.c \
-          $(SRC_DIR)/quadrature.c \
-          $(SRC_DIR)/ode.c \
-					$(SRC_DIR)/derivatives.c \
-					$(SRC_DIR)/extrapolation.c
+SOURCES := $(wildcard $(SRC_DIR)/*.c)
 
 OBJECTS = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SOURCES))
 DEPS = $(OBJECTS:.o=.d)
+
+TEST_DIR = test/c
+TEST_BUILD_DIR = $(BUILD_DIR)/test
+
+TEST_SOURCES = $(wildcard $(TEST_DIR)/*.c)
+ifeq ($(OS),Windows_NT)
+TEST_EXECUTABLES = $(patsubst $(TEST_DIR)/%.c,$(TEST_BUILD_DIR)/%.exe,$(TEST_SOURCES))
+else
+TEST_EXECUTABLES = $(patsubst $(TEST_DIR)/%.c,$(TEST_BUILD_DIR)/%,$(TEST_SOURCES))
+endif
 
 -include $(DEPS)
 
@@ -80,3 +82,28 @@ endif
 rebuild:
 	$(MAKE) clean
 	$(MAKE) all
+
+.PHONY: test
+
+ifeq ($(OS),Windows_NT)
+
+$(TEST_BUILD_DIR)/%.exe: $(TEST_DIR)/%.c $(OBJECTS)
+	if not exist "$(TEST_BUILD_DIR)" mkdir "$(TEST_BUILD_DIR)"
+	$(CC) $(CFLAGS) -o $@ $< $(OBJECTS) $(LDLIBS)
+
+test: $(TEST_EXECUTABLES)
+	@for %%t in ($(TEST_EXECUTABLES)) do "%%t"
+
+else
+
+$(TEST_BUILD_DIR)/%: $(TEST_DIR)/%.c $(OBJECTS)
+	mkdir -p $(TEST_BUILD_DIR)
+	$(CC) $(CFLAGS) -o $@ $< $(OBJECTS) $(LDLIBS)
+
+test: $(TEST_EXECUTABLES)
+	@for t in $(TEST_EXECUTABLES); do \
+		echo "Running $$t"; \
+		./$$t || exit 1; \
+	done
+
+endif
