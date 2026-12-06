@@ -60,11 +60,9 @@ endif
 .PHONY: dummy all clean rebuild
 
 dummy:
-	@"$(MAKE)" -q $(TARGET) && echo [BUILD] Nothing to do (up to date). & exit /b 0
-	@$(MAKE) all
+	@"$(MAKE)" -q $(TARGET) && echo [BUILD] Nothing to do (up to date). || @"$(MAKE)" all
 
 all: $(TARGET)
-	@if 0==1 0
 
 $(TARGET): $(OBJECTS)
 	@echo [LD] $(notdir $@)
@@ -109,8 +107,19 @@ $(TEST_BUILD_DIR)/%.exe: $(TEST_DIR)/%.c $(OBJECTS)
 	@$(CC) $(CFLAGS) -o $@ $< $(OBJECTS) $(LDLIBS)
 
 test: $(TEST_EXECUTABLES)
-	@(for %%t in ($(TEST_EXECUTABLES)) do ( @echo [TEST] %%~nt & "%%t" || exit /b 1 & @echo [PASS] %%~nt )) && \
-	echo [PASS] All tests passed.
+	@setlocal EnableDelayedExpansion & \
+	set "failed=0" & \
+	set "total=0" & \
+	(for %%t in ($(TEST_EXECUTABLES)) do ( \
+		set /a total+=1 >nul & \
+		"%%t" || set /a failed+=1 >nul \
+	)) & \
+	set /a passed=total-failed & \
+	echo. & \
+	echo [SUMMARY] !passed!/!total! tests passed, !failed! failed & \
+	if !failed! neq 0 echo [ERROR] Test suite failed & \
+	echo. & \
+	if !failed! neq 0 exit /b 1
 
 else
 
@@ -120,11 +129,21 @@ $(TEST_BUILD_DIR)/%: $(TEST_DIR)/%.c $(OBJECTS)
 	@$(CC) $(CFLAGS) -o $@ $< $(OBJECTS) $(LDLIBS)
 
 test: $(TEST_EXECUTABLES)
-	@for t in $(TEST_EXECUTABLES); do \
-		echo [TEST] $$(basename $$t); \
-		./$$t || exit 1; \
-		echo "[PASS] $$(basename $$t)"; \
+	@failed=0; \
+	total=0; \
+	for t in $(TEST_EXECUTABLES); do \
+		name=$$(basename "$$t"); \
+		total=$$((total + 1)); \
+		if ! "./$$t" 2>/dev/null; then \
+			failed=$$((failed + 1)); \
+		fi; \
 	done; \
-	@echo [PASS] All tests passed.
+	passed=$$((total - failed)); \
+	echo; \
+	echo [SUMMARY] $$passed / $$total tests passed, $$failed failed; \
+	if [ $$failed -ne 0 ]; then \
+		echo [ERROR] Test suite failed.; \
+	fi; \
+	test $$failed -eq 0
 
 endif
