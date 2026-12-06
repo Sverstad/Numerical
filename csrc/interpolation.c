@@ -26,18 +26,24 @@ static inline double lagrange_basis(size_t n, const double *x, size_t i, double 
 numerical_status lagrange(size_t n, const double *x, const double *y, size_t samples, double *p) {
   if (!all_nonnull(3, x, y, p) || n == 0 || samples < 2)
     return NUMERICAL_STATUS_INVALID_ARGUMENT;
+  
+  double p_work[samples];
 
   double dt = (x[n-1] - x[0]) / (samples - 1);
 
   for (size_t j = 0; j < samples; j++) {
-    p[j] = 0;
+    p_work[j] = 0;
     double t = x[0] + (double)j * dt;
     
     for (size_t i = 0; i < n; i++) {
-      p[j] += y[i] * lagrange_basis(n, x, i, t);
+      p_work[j] += y[i] * lagrange_basis(n, x, i, t);
     }
-    if (!isfinite(p[j]))
+    if (!isfinite(p_work[j]))
       return NUMERICAL_STATUS_NUMERICAL_FAILURE;
+  }
+
+  for (size_t i = 0; i < samples; i++) {
+    p[i] = p_work[i];
   }
 
   return NUMERICAL_STATUS_SUCCESS;
@@ -62,6 +68,7 @@ static inline void divided_differences(size_t n, const double *x, const double *
 numerical_status newton(size_t n, const double *x, const double *y, size_t samples, double *p) {
   numerical_status result = NUMERICAL_STATUS_INTERNAL_ERROR;
   double *coef = NULL;
+  double p_work[samples];
 
   if (!all_nonnull(3, x, y, p) || n == 0 || samples < 2)
     return NUMERICAL_STATUS_INVALID_ARGUMENT;
@@ -85,16 +92,20 @@ numerical_status newton(size_t n, const double *x, const double *y, size_t sampl
   for (size_t j = 0; j < samples; j++) {
     double t = x[0] + (double)j * dt;
 
-    p[j] = coef[n - 1];
+    p_work[j] = coef[n - 1];
 
     for (size_t i = n - 1; i-- > 0;) {
-      p[j] = coef[i] + (t - x[i]) * p[j];
+      p_work[j] = coef[i] + (t - x[i]) * p_work[j];
     }
 
-    if (!isfinite(p[j])) {
+    if (!isfinite(p_work[j])) {
       result = NUMERICAL_STATUS_NUMERICAL_FAILURE;
       goto cleanup;
     }
+  }
+
+  for (size_t i = 0; i < samples; i++) {
+    p[i] = p_work[i];
   }
 
   result = NUMERICAL_STATUS_SUCCESS;

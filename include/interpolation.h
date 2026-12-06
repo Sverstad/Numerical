@@ -49,7 +49,8 @@
  *   NUMERICAL_STATUS_NUMERICAL_FAILURE if a computed interpolation value is non-finite.
  */
 numerical_status lagrange(
-  size_t n, const double *x,
+  size_t n,
+  const double *x,
   const double *y,
   size_t samples,
   double *p
