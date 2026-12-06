@@ -30,6 +30,8 @@
  *
  * Outputs:
  *   extrapolation contains the calculated derivative.
+ * 
+ *   Outputs remain unchanged on failure.
  *
  * Returns:
  *   NUMERICAL_STATUS_SUCCESS on success.
@@ -70,6 +72,8 @@ numerical_status richardson(
  *
  * Outputs:
  *   extrapolation contains the calculated derivative.
+ * 
+ *   Outputs remain unchanged on failure.
  *
  * Returns:
  *   NUMERICAL_STATUS_SUCCESS on success.
