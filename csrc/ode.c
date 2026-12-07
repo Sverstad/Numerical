@@ -39,6 +39,7 @@ numerical_status euler(
   numerical_status status = NUMERICAL_STATUS_INTERNAL_ERROR;
 
   double h = (b - a) / (samples - 1);
+  double result_work[samples][n];
 
   if (!isfinite(h)) {
     return NUMERICAL_STATUS_INVALID_ARGUMENT;
@@ -61,15 +62,15 @@ numerical_status euler(
   }
 
   for (size_t i = 0; i < n; i++) {
-    result[0][i] = y0[i];
+    result_work[0][i] = y0[i];
   }
 
   for (size_t i = 0; i < samples - 1; i++) {
     t = a + h * i;
 
     if (
-      !f(t, result[i], dydt) ||
-      !add_vectors(n, result[i], h, dydt, result[i+1])
+      !f(t, result_work[i], dydt) ||
+      !add_vectors(n, result_work[i], h, dydt, result_work[i+1])
     ) {
       status = NUMERICAL_STATUS_NUMERICAL_FAILURE;
       goto cleanup;
@@ -77,6 +78,12 @@ numerical_status euler(
   }
 
   status = NUMERICAL_STATUS_SUCCESS;
+
+  for (size_t i = 0; i < samples; i++) {
+    for (size_t j = 0; j < n; j++) {
+      result[i][j] = result_work[i][j];
+    }
+  }
 
 cleanup:
   free(dydt);
@@ -102,6 +109,7 @@ numerical_status rk4(
   numerical_status status = NUMERICAL_STATUS_INTERNAL_ERROR;
 
   double h = (b - a) / (samples - 1);
+  double result_work[samples][n];
 
   if (!isfinite(h)) {
     return NUMERICAL_STATUS_INVALID_ARGUMENT;
@@ -138,24 +146,24 @@ numerical_status rk4(
   }
 
   for (size_t i = 0; i < n; i++) {
-    result[0][i] = y0[i];
+    result_work[0][i] = y0[i];
   }
 
   for (size_t i = 0; i < samples - 1; i++) {
     t = a + h * i;
 
     if (
-      !f(t, result[i], k1) ||
-      !add_vectors(n, result[i], h/2, k1, tmp) ||
+      !f(t, result_work[i], k1) ||
+      !add_vectors(n, result_work[i], h/2, k1, tmp) ||
       !f(t + h/2, tmp, k2) ||
-      !add_vectors(n, result[i], h/2, k2, tmp) ||
+      !add_vectors(n, result_work[i], h/2, k2, tmp) ||
       !f(t + h/2, tmp, k3) ||
-      !add_vectors(n, result[i], h, k3, tmp) ||
+      !add_vectors(n, result_work[i], h, k3, tmp) ||
       !f(t + h, tmp, k4) ||
       !add_vectors(n, k1, 2.0, k2, tmp) ||
       !add_vectors(n, tmp, 2.0, k3, tmp) ||
       !add_vectors(n, tmp, 1.0, k4, tmp) ||
-      !add_vectors(n, result[i], h/6, tmp, result[i+1])
+      !add_vectors(n, result_work[i], h/6, tmp, result_work[i+1])
     ) {
       status = NUMERICAL_STATUS_NUMERICAL_FAILURE;
       goto cleanup;
@@ -163,6 +171,12 @@ numerical_status rk4(
   }
 
   status = NUMERICAL_STATUS_SUCCESS;
+
+  for (size_t i = 0; i < samples; i++) {
+    for (size_t j = 0; j < n; j++) {
+      result[i][j] = result_work[i][j];
+    }
+  }
 
 cleanup:
   free(k1);
