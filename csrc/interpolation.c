@@ -1,6 +1,7 @@
 #include <stddef.h>
 #include <stdlib.h>
 #include <math.h>
+#include <stdint.h>
 
 #include "interpolation.h"
 #include "numerical_validate.h"
