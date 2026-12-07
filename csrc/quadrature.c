@@ -13,17 +13,19 @@ numerical_status trapez(double (*f)(double), size_t n, double a, double b, doubl
   }
 
   double h = (b - a) / (double)n;
-  *area = 0.5 * (f(a) + f(b));
+  double area_work = 0.5 * (f(a) + f(b));
 
   for (size_t i = 1; i < n; i++) {
-    *area += f(a + (double)i * h);
+    area_work += f(a + (double)i * h);
   }
 
-  *area *= h;
+  area_work *= h;
 
-  if (!isfinite(*area)) {
+  if (!isfinite(area_work)) {
     return NUMERICAL_STATUS_NUMERICAL_FAILURE;
   }
+
+  *area = area_work;
 
   return NUMERICAL_STATUS_SUCCESS;
 }
@@ -36,21 +38,23 @@ numerical_status simpsons(double (*f)(double), size_t n, double a, double b, dou
   }
 
   double h = (b - a) / (double)n;
-  *area = f(a) + f(b);
+  double area_work = f(a) + f(b);
 
   for (size_t i = 1; i <= n/2; i++) {
-    *area += 4.0 * f(a + (2.0*(double)i - 1) * h);
+    area_work += 4.0 * f(a + (2.0*(double)i - 1) * h);
   }
 
   for (size_t i = 1; i < n/2; i++) {
-    *area += 2.0 * f(a + (2.0*(double)i) * h);
+    area_work += 2.0 * f(a + (2.0*(double)i) * h);
   }
 
-  *area *= h/3;
+  area_work *= h/3;
 
-  if (!isfinite(*area)) {
+  if (!isfinite(area_work)) {
     return NUMERICAL_STATUS_NUMERICAL_FAILURE;
   }
+
+  *area = area_work;
 
   return NUMERICAL_STATUS_SUCCESS;
 }
