@@ -2,6 +2,7 @@
 #include <math.h>
 #include <stdint.h>
 #include <float.h>
+#include <string.h>
 
 #define TEST_NAME "test_extrapolation.c"
 
@@ -10,7 +11,7 @@
 
 
 
-int fails = 0;
+TestStats stats = {0, 0};
 char *algorithm;
 
 typedef numerical_status (*funcptr_richardson)(double, double, double *);
@@ -155,7 +156,13 @@ static void test_numerical_failure_romberg(funcptr_romberg func) {
 
 
 
-int main(void) {
+int main(int argc, char **argv) {
+   bool show_stats = false;
+
+  if (argc > 1 && strcmp(argv[1], "--stats") == 0) {
+    show_stats = true;
+  }
+  
   algorithm = "richardson";
   test_correctness_richardson(richardson);
   test_invalid_arguments_richardson(richardson);
@@ -166,7 +173,11 @@ int main(void) {
   test_invalid_arguments_romberg(romberg);
   test_numerical_failure_romberg(romberg);
 
-  if (fails > 0) {
+  if (show_stats) {
+    printf("[STATS] %d %d\n", stats.total, stats.failed);
+  }
+
+  if (stats.failed > 0) {
     return EXIT_FAILURE;
   }
 

@@ -2,6 +2,7 @@
 #include <math.h>
 #include <float.h>
 #include <stdint.h>
+#include <string.h>
 
 #define TEST_NAME "test_interpolation.c"
 #define PI 3.14159265358979323846
@@ -23,7 +24,7 @@ double cubic(double x)
 
 
 
-int fails = 0;
+TestStats stats = {0, 0};
 char *algorithm;
 
 
@@ -218,7 +219,13 @@ static void test_invalid_arguments_chebyshev(funcptr_chebyshev func) {
 
 
 
-int main(void) {
+int main(int argc, char **argv) {
+   bool show_stats = false;
+
+  if (argc > 1 && strcmp(argv[1], "--stats") == 0) {
+    show_stats = true;
+  }
+
   algorithm = "lagrange";
   test_correctness_interpolation(lagrange);
   test_invalid_arguments_interpolation(lagrange);
@@ -233,7 +240,11 @@ int main(void) {
   test_correctness_chebyshev(chebyshev_nodes);
   test_invalid_arguments_chebyshev(chebyshev_nodes);
 
-  if (fails > 0) {
+  if (show_stats) {
+    printf("[STATS] %d %d\n", stats.total, stats.failed);
+  }
+
+  if (stats.failed > 0) {
     return EXIT_FAILURE;
   }
 

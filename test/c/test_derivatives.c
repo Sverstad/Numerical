@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <math.h>
 #include <stdint.h>
+#include <string.h>
 
 #define TEST_NAME "test_derivatives.c"
 #define TOL 1e-5
@@ -12,7 +13,7 @@ typedef numerical_status (*funcptr)(double (*)(double), double, double, double *
 
 
 
-int fails = 0;
+TestStats stats = {0, 0};
 char *algorithm;
 double h = 1e-5;
 
@@ -188,7 +189,13 @@ static void test_numerical_failure(funcptr func) {
 
 
 
-int main(void) {
+int main(int argc, char **argv) {
+   bool show_stats = false;
+
+  if (argc > 1 && strcmp(argv[1], "--stats") == 0) {
+    show_stats = true;
+  }
+  
   algorithm = "three_point_first_derivative";
   test_correctness_first(three_point_first);
   test_invalid_arguments(three_point_first);
@@ -199,7 +206,11 @@ int main(void) {
   test_invalid_arguments(three_point_second);
   test_numerical_failure(three_point_second);
 
-  if (fails > 0) {
+  if (show_stats) {
+    printf("[STATS] %d %d\n", stats.total, stats.failed);
+  }
+
+  if (stats.failed > 0) {
     return EXIT_FAILURE;
   }
 
