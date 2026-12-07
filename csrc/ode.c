@@ -150,7 +150,7 @@ numerical_status rk4(
       !f(t + h/2, tmp, k2) ||
       !add_vectors(n, result[i], h/2, k2, tmp) ||
       !f(t + h/2, tmp, k3) ||
-      !add_vectors(n, result[i], h/2, k3, tmp) ||
+      !add_vectors(n, result[i], h, k3, tmp) ||
       !f(t + h, tmp, k4) ||
       !add_vectors(n, k1, 2.0, k2, tmp) ||
       !add_vectors(n, tmp, 2.0, k3, tmp) ||
