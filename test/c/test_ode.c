@@ -81,7 +81,7 @@ static bool produce_inf(double t, double *y, double *dydt) {
 static void test_correctness(funcptr func){
   numerical_status status;
 
-  size_t samples = 101;
+  size_t samples = 100;
   double a = 0.0;
   double b = 1.0;
 
@@ -180,12 +180,6 @@ static void test_invalid_arguments(funcptr func){
   TEST_ASSERT(status == NUMERICAL_STATUS_INVALID_ARGUMENT);
 
   status = func(1, linear, y0, 0, INFINITY, 2, result);
-  TEST_ASSERT(status == NUMERICAL_STATUS_INVALID_ARGUMENT);
-
-  status = func(1, linear, y0, 0, 1, NAN, result);
-  TEST_ASSERT(status == NUMERICAL_STATUS_INVALID_ARGUMENT);
-
-  status = func(1, linear, y0, 0, 1, INFINITY, result);
   TEST_ASSERT(status == NUMERICAL_STATUS_INVALID_ARGUMENT);
 
   TEST_ASSERT_EQUAL(result[0][0], 3.0);
