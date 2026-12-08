@@ -155,7 +155,7 @@ static inline int nearly_equal(double a, double b) {
   clock_gettime(CLOCK_MONOTONIC, &start)
 
 
-#define TEST_END() do { \
+#define TEST_END() \
   clock_gettime(CLOCK_MONOTONIC, &end); \
   double elapsed_time = (end.tv_sec - start.tv_sec) + (end.tv_nsec - start.tv_nsec) / 1e9; \
   \
@@ -170,6 +170,5 @@ static inline int nearly_equal(double a, double b) {
   \
   printf("[PASS] %-30s| (%.2f ms)\n", TEST_NAME, elapsed_time * 1000.0); \
   return EXIT_SUCCESS; \
-} while (0)
 
 #endif
