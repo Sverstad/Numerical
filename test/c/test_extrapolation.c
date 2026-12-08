@@ -1,12 +1,10 @@
-#include <stdio.h>
+#define TEST_NAME "test_extrapolation.c"
+#include "test_utils.h"
+
 #include <math.h>
 #include <stdint.h>
 #include <float.h>
-#include <string.h>
 
-#define TEST_NAME "test_extrapolation.c"
-
-#include "test_utils.h"
 #include "extrapolation.h"
 
 
@@ -157,11 +155,7 @@ static void test_numerical_failure_romberg(funcptr_romberg func) {
 
 
 int main(int argc, char **argv) {
-   bool show_stats = false;
-
-  if (argc > 1 && strcmp(argv[1], "--stats") == 0) {
-    show_stats = true;
-  }
+  TEST_START();
   
   algorithm = "richardson";
   test_correctness_richardson(richardson);
@@ -173,14 +167,5 @@ int main(int argc, char **argv) {
   test_invalid_arguments_romberg(romberg);
   test_numerical_failure_romberg(romberg);
 
-  if (show_stats) {
-    printf("[STATS] %d %d\n", stats.total, stats.failed);
-  }
-
-  if (stats.failed > 0) {
-    return EXIT_FAILURE;
-  }
-
-  printf("[PASS] %s\n", TEST_NAME);
-  return EXIT_SUCCESS;
+  TEST_END();
 }

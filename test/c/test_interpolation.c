@@ -1,13 +1,12 @@
-#include <stdio.h>
+#define TEST_NAME "test_interpolation.c"
+#include "test_utils.h"
+
 #include <math.h>
 #include <float.h>
 #include <stdint.h>
-#include <string.h>
 
-#define TEST_NAME "test_interpolation.c"
 #define PI 3.14159265358979323846
 
-#include "test_utils.h"
 #include "interpolation.h"
 
 typedef numerical_status (*funcptr_interpolation)(size_t, const double *, const double *, size_t, double *);
@@ -220,11 +219,7 @@ static void test_invalid_arguments_chebyshev(funcptr_chebyshev func) {
 
 
 int main(int argc, char **argv) {
-   bool show_stats = false;
-
-  if (argc > 1 && strcmp(argv[1], "--stats") == 0) {
-    show_stats = true;
-  }
+  TEST_START();
 
   algorithm = "lagrange";
   test_correctness_interpolation(lagrange);
@@ -240,14 +235,5 @@ int main(int argc, char **argv) {
   test_correctness_chebyshev(chebyshev_nodes);
   test_invalid_arguments_chebyshev(chebyshev_nodes);
 
-  if (show_stats) {
-    printf("[STATS] %d %d\n", stats.total, stats.failed);
-  }
-
-  if (stats.failed > 0) {
-    return EXIT_FAILURE;
-  }
-
-  printf("[PASS] %s\n", TEST_NAME);
-  return EXIT_SUCCESS;
+  TEST_END();
 }

@@ -1,12 +1,10 @@
-#include <stdio.h>
-#include <math.h>
-#include <stdint.h>
-#include <string.h>
-
 #define TEST_NAME "test_derivatives.c"
 #define TOL 1e-5
-
 #include "test_utils.h"
+
+#include <math.h>
+#include <stdint.h>
+
 #include "derivatives.h"
 
 typedef numerical_status (*funcptr)(double (*)(double), double, double, double *);
@@ -190,11 +188,7 @@ static void test_numerical_failure(funcptr func) {
 
 
 int main(int argc, char **argv) {
-   bool show_stats = false;
-
-  if (argc > 1 && strcmp(argv[1], "--stats") == 0) {
-    show_stats = true;
-  }
+  TEST_START();
   
   algorithm = "three_point_first_derivative";
   test_correctness_first(three_point_first);
@@ -206,14 +200,5 @@ int main(int argc, char **argv) {
   test_invalid_arguments(three_point_second);
   test_numerical_failure(three_point_second);
 
-  if (show_stats) {
-    printf("[STATS] %d %d\n", stats.total, stats.failed);
-  }
-
-  if (stats.failed > 0) {
-    return EXIT_FAILURE;
-  }
-
-  printf("[PASS] %s\n", TEST_NAME);
-  return EXIT_SUCCESS;
+  TEST_END();
 }

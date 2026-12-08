@@ -1,13 +1,11 @@
-#include <stdio.h>
+#define TEST_NAME "test_quadrature.c"
+#define TOL 1e-4
+#include "test_utils.h"
+
 #include <math.h>
 #include <stdint.h>
 #include <float.h>
-#include <string.h>
 
-#define TEST_NAME "test_quadrature.c"
-#define TOL 1e-4
-
-#include "test_utils.h"
 #include "quadrature.h"
 
 typedef numerical_status (*funcptr)(double (*)(double), size_t, double, double, double *);
@@ -117,11 +115,7 @@ static void test_numerical_failure(funcptr func) {
 
 
 int main(int argc, char **argv) {
-   bool show_stats = false;
-
-  if (argc > 1 && strcmp(argv[1], "--stats") == 0) {
-    show_stats = true;
-  }
+  TEST_START();
 
   algorithm = "trapez";
   test_correctness(trapez);
@@ -133,15 +127,5 @@ int main(int argc, char **argv) {
   test_invalid_arguments(simpsons);
   test_numerical_failure(simpsons);
 
-
-  if (show_stats) {
-    printf("[STATS] %d %d\n", stats.total, stats.failed);
-  }
-
-  if (stats.failed > 0) {
-    return EXIT_FAILURE;
-  }
-
-  printf("[PASS] %s\n", TEST_NAME);
-  return EXIT_SUCCESS;
+  TEST_END();
 }

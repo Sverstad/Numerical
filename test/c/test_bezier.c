@@ -1,11 +1,9 @@
-#include <stdio.h>
+#define TEST_NAME "test_bezier.c"
+#include "test_utils.h"
+
 #include <math.h>
 #include <stdint.h>
-#include <string.h>
 
-#define TEST_NAME "test_bezier.c"
-
-#include "test_utils.h"
 #include "bezier.h"
 
 typedef numerical_status (*funcptr2D)(const double (*)[8], const size_t, const size_t, double *, double *);
@@ -414,11 +412,7 @@ static void test_straight_line_3D(funcptr3D func) {
 
 
 int main(int argc, char **argv) {
-  bool show_stats = false;
-
-  if (argc > 1 && strcmp(argv[1], "--stats") == 0) {
-    show_stats = true;
-  }
+  TEST_START();
 
   algorithm = "bernstein";
   test_correctness_2D(bernstein);
@@ -456,14 +450,5 @@ int main(int argc, char **argv) {
   test_same_controlpoint_3D(space_de_casteljau);
   test_straight_line_3D(space_de_casteljau);
 
-  if (show_stats) {
-    printf("[STATS] %d %d\n", stats.total, stats.failed);
-  }
-
-  if (stats.failed > 0) {
-    return EXIT_FAILURE;
-  }
-
-  printf("[PASS] %s\n", TEST_NAME);
-  return EXIT_SUCCESS;
+  TEST_END();
 }

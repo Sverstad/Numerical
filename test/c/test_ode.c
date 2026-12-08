@@ -1,13 +1,10 @@
-#include <stdio.h>
-#include <math.h>
-#include <float.h>
-#include <stdint.h>
-#include <string.h>
-
 #define TEST_NAME "test_ode.c"
 #define TOL 1e-2
-
 #include "test_utils.h"
+
+#include <math.h>
+#include <stdint.h>
+
 #include "ode.h"
 
 typedef numerical_status (*funcptr)(
@@ -208,11 +205,7 @@ static void test_numerical_failure(funcptr func){
 
 
 int main(int argc, char **argv) {
-   bool show_stats = false;
-
-  if (argc > 1 && strcmp(argv[1], "--stats") == 0) {
-    show_stats = true;
-  }
+  TEST_START();
 
   algorithm = "euler";
   test_correctness(euler);
@@ -224,14 +217,5 @@ int main(int argc, char **argv) {
   test_invalid_arguments(rk4);
   test_numerical_failure(rk4);
 
-  if (show_stats) {
-    printf("[STATS] %d %d\n", stats.total, stats.failed);
-  }
-
-  if (stats.failed > 0) {
-    return EXIT_FAILURE;
-  }
-
-  printf("[PASS] %s\n", TEST_NAME);
-  return EXIT_SUCCESS;
+  TEST_END();
 }

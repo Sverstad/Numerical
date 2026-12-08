@@ -12,7 +12,7 @@ SHARED_LIB_DIR = numerical/lib
 SOURCES := $(wildcard $(SRC_DIR)/*.c)
 
 OBJECTS = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SOURCES))
-DEPS = $(OBJECTS:.o=.d)
+DEPS = $(OBJECTS:.o=.d) $(patsubst $(TEST_DIR)/%.c,$(TEST_BUILD_DIR)/%.d,$(TEST_SOURCES))
 
 TEST_DIR = test/c
 TEST_BUILD_DIR = $(BUILD_DIR)/test
@@ -72,10 +72,10 @@ $(TARGET): $(OBJECTS)
 	@echo [LD] $(notdir $@)
 	@$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 ifeq ($(OS),Windows_NT)
-		@echo. && echo [BUILD] Successfully built target at $@
+	@echo. && echo [BUILD] Successfully built target at $@
 else
-		@echo;
-		@echo [BUILD] Successfully built target at $@
+	@echo;
+	@echo [BUILD] Successfully built target at $@
 endif
 
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
@@ -136,13 +136,16 @@ test: $(TEST_EXECUTABLES)
 	(for %%t in ($(TEST_EXECUTABLES)) do ( \
 		set /a total+=1 >nul & \
 		set "test_failed=0" & \
-		for /f "tokens=1,2,3" %%a in ('call "%%t" --stats') do ( \
-			if "%%a"=="[STATS]" ( \
-				set /a assertions+=%%b >nul & \
-				set /a failed_assertions+=%%c >nul & \
-				if %%c neq 0 set "test_failed=1" \
+		for /f "delims=" %%L in ('call "%%t" --stats') do ( \
+			set "line=%%L" & \
+			if "!line:~0,7!"=="[STATS]" ( \
+				for /f "tokens=2,3" %%a in ("!line!") do ( \
+					set /a assertions+=%%a >nul & \
+					set /a failed_assertions+=%%b >nul & \
+					if %%b neq 0 set "test_failed=1" \
+				) \
 			) else ( \
-				echo %%a %%b %%c \
+				echo !line! \
 			) \
 		) & \
 		if !test_failed! neq 0 set /a failed+=1 \
@@ -155,12 +158,11 @@ test: $(TEST_EXECUTABLES)
 	set /a centiseconds=totaltime%%100 & \
 	set /a passed=total-failed & \
 	set /a passed_assertions=assertions-failed_assertions & \
-	echo. & \
-	echo -------------------------------------------- & \
+	echo ------------------------------------------------- & \
 	echo [SUMMARY] !passed!/!total! tests passed, !failed! failed & \
 	echo [SUMMARY] !passed_assertions!/!assertions! assertions passed, !failed_assertions! failed & \
 	echo [TIME]    !seconds!.!centiseconds! seconds & \
-	echo -------------------------------------------- & \
+	echo ------------------------------------------------- & \
 	echo. & \
 	if !failed! neq 0 ( \
 		echo [ERROR] Test suite failed. & \
@@ -174,12 +176,13 @@ else
 
 $(TEST_BUILD_DIR)/%: $(TEST_DIR)/%.c $(OBJECTS)
 	@mkdir -p $(TEST_BUILD_DIR)
-	@echo [CC] $<
+	@echo "[CC] $<"
 	@$(CC) $(CFLAGS) -o $@ $< $(OBJECTS) $(LDLIBS)
 
 test: $(TEST_EXECUTABLES)
 	@echo
-	@echo [TEST] Running test suite...
+	@echo "[TEST] Running test suite..."
+	@echo
 	@start=$$(date +%s%N); \
 	failed=0; \
 	total=0; \
@@ -206,12 +209,11 @@ test: $(TEST_EXECUTABLES)
 	milliseconds=$$((elapsed % 1000)); \
 	passed=$$((total - failed)); \
 	passed_assertions=$$((assertions - failed_assertions)); \
-	echo; \
-	echo --------------------------------------------; \
-	echo [SUMMARY] $$passed/$$total tests passed, $$failed failed; \
-	echo [SUMMARY] $$passed_assertions/$$assertions assertions passed, $$failed_assertions failed; \
-	echo [TIME]    $${seconds}.$$(printf '%03d' $$milliseconds) seconds; \
-	echo --------------------------------------------; \
+	echo -------------------------------------------------; \
+	echo "[SUMMARY] $$passed/$$total tests passed, $$failed failed"; \
+	echo "[SUMMARY] $$passed_assertions/$$assertions assertions passed, $$failed_assertions failed"; \
+	echo "[TIME]    $${seconds}.$$(printf '%03d' $$milliseconds) seconds"; \
+	echo -------------------------------------------------; \
 	echo; \
 	if [ $$failed -ne 0 ]; then \
 		echo [ERROR] Test suite failed.; \

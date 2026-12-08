@@ -1,11 +1,15 @@
 #ifndef TEST_UTILS_H
 #define TEST_UTILS_H
 
+#define _POSIX_C_SOURCE 199309L
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <stddef.h>
 #include <stdbool.h>
 #include <math.h>
+#include <string.h>
+#include <time.h>
 
 #ifndef TOL
 #define TOL 1e-10
@@ -141,6 +145,31 @@ static inline int nearly_equal(double a, double b) {
       stats.failed++; \
     } \
   } \
+} while (0)
+
+
+
+#define TEST_START() \
+  struct timespec start, end; \
+  bool show_stats = (argc > 1 && strcmp(argv[1], "--stats") == 0); \
+  clock_gettime(CLOCK_MONOTONIC, &start)
+
+
+#define TEST_END() do { \
+  clock_gettime(CLOCK_MONOTONIC, &end); \
+  double elapsed_time = (end.tv_sec - start.tv_sec) + (end.tv_nsec - start.tv_nsec) / 1e9; \
+  \
+  if (show_stats) { \
+    printf("[STATS] %d %d\n", stats.total, stats.failed); \
+  } \
+  \
+  if (stats.failed > 0) { \
+    printf("[FAIL] %-30s| (%.2f ms)\n", TEST_NAME, elapsed_time * 1000.0); \
+    return EXIT_FAILURE; \
+  } \
+  \
+  printf("[PASS] %-30s| (%.2f ms)\n", TEST_NAME, elapsed_time * 1000.0); \
+  return EXIT_SUCCESS; \
 } while (0)
 
 #endif
