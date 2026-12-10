@@ -39,7 +39,7 @@ static inline int nearly_equal(double a, double b) {
   bool _statement = (statement); \
   \
   if (!_statement) { \
-    fprintf(stderr, \
+    printf( \
       "\n[FAIL] %s:%d\n" \
       "       Suite:     %s\n" \
       "       Algorithm: %s\n" \
@@ -59,7 +59,7 @@ static inline int nearly_equal(double a, double b) {
   double _expected = (expected); \
 \
   if (!nearly_equal(_actual, _expected)) { \
-    fprintf(stderr, \
+    printf( \
       "\n[FAIL] %s:%d\n" \
       "       Suite:     %s\n" \
       "       Algorithm: %s\n" \
@@ -80,7 +80,7 @@ static inline int nearly_equal(double a, double b) {
   double _expected = (expected); \
 \
   if (_actual != _expected) { \
-    fprintf(stderr, \
+    printf( \
       "\n[FAIL] %s:%d\n" \
       "       Suite:     %s\n" \
       "       Algorithm: %s\n" \
@@ -106,7 +106,7 @@ static inline int nearly_equal(double a, double b) {
     double _expected = _expected_ptr[i]; \
     \
     if (_actual != _expected) { \
-      fprintf(stderr, \
+      printf( \
         "\n[FAIL] %s:%d\n" \
         "       Suite:     %s\n" \
         "       Algorithm: %s\n" \
@@ -133,7 +133,7 @@ static inline int nearly_equal(double a, double b) {
     double _expected = _expected_ptr[i]; \
     \
     if (!nearly_equal(_actual, _expected)) { \
-      fprintf(stderr, \
+      printf( \
         "\n[FAIL] %s:%d\n" \
         "       Suite:     %s\n" \
         "       Algorithm: %s\n" \
@@ -160,7 +160,7 @@ static inline int nearly_equal(double a, double b) {
   double elapsed_time = (end.tv_sec - start.tv_sec) + (end.tv_nsec - start.tv_nsec) / 1e9; \
   \
   if (show_stats) { \
-    printf("[STATS] %d %d\n", stats.total, stats.failed); \
+    fprintf(stderr, "[STATS] %d %d\n", stats.total, stats.failed); \
   } \
   \
   if (stats.failed > 0) { \
