@@ -142,7 +142,7 @@ TEST_RUNNER = $(TEST_BUILD_DIR)/test_runner
 
 $(TEST_BUILD_DIR)/%: $(TEST_DIR)/%.c $(OBJECTS)
 	@mkdir -p $(TEST_BUILD_DIR)
-	@echo "[CC] $<"
+	@echo "[CC] $(notdir $<)"
 	@$(CC) $(TEST_CFLAGS) -o $@ $< $(OBJECTS) $(LDLIBS)
 
 $(TEST_RUNNER): $(TEST_RUNNER_SOURCE)
