@@ -51,7 +51,7 @@ numerical_status lu_decomposition(
   }
 
   /* check allocation sizes for overflow */
-  if (!all_safe_allocation_size(n, 4, sizeof(double), sizeof *U_work, sizeof *L_work, *perm_work)) {
+  if (!all_safe_allocation_size(n, 4, sizeof(double), sizeof *U_work, sizeof *L_work, sizeof *perm_work)) {
     result = NUMERICAL_STATUS_ALLOCATION_FAILED;
     goto cleanup;
   }
