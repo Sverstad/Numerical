@@ -74,10 +74,11 @@ $(TARGET): $(OBJECTS)
 	@echo [LD] $(notdir $@)
 	@$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 ifeq ($(OS),Windows_NT)
-	@echo. && echo [BUILD] Successfully built target at $@
+	@echo. && echo [BUILD] Successfully built target at $@ && echo.
 else
 	@echo;
 	@echo [BUILD] Successfully built target at $@
+	@echo;
 endif
 
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
