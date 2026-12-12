@@ -26,6 +26,8 @@ else
 TEST_EXECUTABLES = $(patsubst $(TEST_DIR)/%.c,$(TEST_BUILD_DIR)/%,$(TEST_SOURCES))
 endif
 
+CLEAN_DIRS = $(BUILD_DIR) $(SHARED_LIB_DIR) .pytest_cache numerical/__pycache__ test/python/__pycache__
+
 -include $(DEPS)
 
 ifeq ($(OS),Windows_NT)
@@ -94,22 +96,27 @@ endif
 
 ifeq ($(OS),Windows_NT)
 clean:
-	@if not exist "$(BUILD_DIR)" if not exist "$(SHARED_LIB_DIR)" echo [CLEAN] Nothing to remove.
-	@if exist "$(BUILD_DIR)" (echo [CLEAN] Removing $(BUILD_DIR) & rmdir /S /Q "$(BUILD_DIR)")
-	@if exist "$(SHARED_LIB_DIR)" (echo [CLEAN] Removing $(SHARED_LIB_DIR) & rmdir /S /Q "$(SHARED_LIB_DIR)")
+	@setlocal EnableDelayedExpansion & \
+	set FOUND=0 & \
+	(for %%D in ($(CLEAN_DIRS)) do ( \
+		if exist "%%D\." ( \
+			set FOUND=1 & \
+			echo [CLEAN] Removing %%D & \
+			rmdir /S /Q "%%D" \
+		) \
+	)) & call cmd /c "if %%FOUND%% EQU 0 echo [CLEAN] Nothing to remove."
 else
 clean:
-	@if [ ! -d "$(BUILD_DIR)" ] && [ ! -d "$(SHARED_LIB_DIR)" ]; then \
+	@found=0; \
+	for dir in $(CLEAN_DIRS); do \
+		if [ -d "$$dir" ]; then \
+			found=1; \
+			echo "[CLEAN] Removing $$dir"; \
+			rm -rf "$$dir"; \
+		fi; \
+	done; \
+	if [ $$found -eq 0 ]; then \
 		echo "[CLEAN] Nothing to remove."; \
-	else \
-		if [ -d "$(BUILD_DIR)" ]; then \
-			echo "[CLEAN] Removing $(BUILD_DIR)"; \
-			rm -rf "$(BUILD_DIR)"; \
-		fi; \
-		if [ -d "$(SHARED_LIB_DIR)" ]; then \
-			echo "[CLEAN] Removing $(SHARED_LIB_DIR)"; \
-			rm -rf "$(SHARED_LIB_DIR)"; \
-		fi; \
 	fi
 endif
 
@@ -117,7 +124,7 @@ rebuild:
 	@$(MAKE) clean
 	@$(MAKE) all
 
-.PHONY: test
+.PHONY: test test-c test-python
 
 ifeq ($(OS),Windows_NT)
 
@@ -133,7 +140,7 @@ $(TEST_RUNNER): $(TEST_RUNNER_SOURCE)
 	@echo [CC] Test runner
 	@$(CC) $(TEST_CFLAGS) -o $@ $<
 
-test: $(TEST_RUNNER) $(TEST_EXECUTABLES)
+test-c: $(TEST_RUNNER) $(TEST_EXECUTABLES)
 	@echo. & echo [TEST] Running test suite... & echo.
 	@$(TEST_RUNNER) $(TEST_EXECUTABLES)
 
@@ -151,10 +158,33 @@ $(TEST_RUNNER): $(TEST_RUNNER_SOURCE)
 	@echo "[CC] Test runner"
 	@$(CC) $(TEST_CFLAGS) -o $@ $<
 
-test: $(TEST_RUNNER) $(TEST_EXECUTABLES)
+test-c: $(TEST_RUNNER) $(TEST_EXECUTABLES)
 	@echo
-	@echo "[TEST] Running test suite..."
+	@echo "[TEST] Running C test suite..."
 	@echo
 	@$(TEST_RUNNER) $(TEST_EXECUTABLES)
 
+endif
+
+test-python: $(TARGET)
+ifeq ($(OS),Windows_NT)
+	@echo [TEST] Running Python test suite... & echo.
+else
+	@echo "[TEST] Running Python test suite..."
+	@echo
+endif
+	@pytest
+
+test:
+ifeq ($(OS),Windows_NT)
+	@setlocal EnableDelayedExpansion & \
+	set status=0 & \
+	"$(MAKE)" test-c 2>NUL || set status=1 & \
+	"$(MAKE)" test-python 2>NUL || set status=1 & \
+	exit /b !status!
+else
+	@status=0; \
+	$(MAKE) test-c 2>/dev/null || status=1; \
+	$(MAKE) test-python 2>/dev/null || status=1; \
+	exit $$status
 endif

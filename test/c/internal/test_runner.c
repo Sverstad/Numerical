@@ -256,12 +256,12 @@ int main(int argc, char **argv) {
   double elapsed_time = (end.tv_sec - start.tv_sec) + (end.tv_nsec - start.tv_nsec) / 1e9;
 
   printf(
-    "-------------------------------------------------\n"
+    "--------------------------------------------------\n"
     "[SUMMARY] %i/%i tests passed, %i failed\n"
     "[SUMMARY] %lld/%lld assertions passed, %lld failed\n"
     "[SUMMARY] %i tests failed to launch\n"
     "[TIME]    %.2f seconds\n"
-    "-------------------------------------------------\n",
+    "--------------------------------------------------\n",
     results.total-results.failed, results.total+results.launch_errors, results.failed,
     results.assertions-results.failed_assertions, results.assertions, results.failed_assertions,
     results.launch_errors,
@@ -269,10 +269,10 @@ int main(int argc, char **argv) {
   );
 
   if (results.failed > 0 || results.launch_errors > 0) {
-    printf("\n[ERROR] Test suite failed.\n\n");
+    printf("\n[ERROR] C test suite failed.\n\n");
     return EXIT_FAILURE;
   }
 
-  printf("\n[SUCCESS] All tests passed.\n\n");
+  printf("\n[SUCCESS] All C tests passed.\n\n");
   return EXIT_SUCCESS;
 }

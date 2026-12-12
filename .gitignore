@@ -2,6 +2,7 @@
 build/
 __pycache__/
 */lib/
+.pytest_cache
 
 
 
