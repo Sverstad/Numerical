@@ -59,7 +59,7 @@ def _as_matrix(A):
 
 
 def _as_vector(b):
-  b = np.ascontiguousarray(b, dtype=np.float64)
+  b = np.asarray(b, dtype=np.float64)
 
   if b.ndim != 1:
     raise ValueError("b must be a 1D vector")
@@ -67,7 +67,7 @@ def _as_vector(b):
   if not np.all(np.isfinite(b)):
     raise ValueError("b must contain only finite values")
 
-  return b
+  return np.ascontiguousarray(b)
 
 
 

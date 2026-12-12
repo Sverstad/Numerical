@@ -14,11 +14,26 @@ def ode(f, y0, a, b, samples, method="euler"):
   if not callable(f):
     raise TypeError("f must be callable")
   
-  f = _ode_func(f)
+  def callback(t, y, dydt):
+    try:
+      y_array = np.ctypeslib.as_array(y, shape=(n,))
+      dydt_array = np.ctypeslib.as_array(dydt, shape=(n,))
+
+      dydt_array[:] = f(t, y_array)
+
+      return bool(np.all(np.isfinite(dydt_array)))
+
+    except Exception:
+      return False
+
+  callback = _ode_func(callback)
 
   y0 = _as_vector(y0)
 
   n = y0.size
+
+  if n == 0:
+    raise ValueError("y0 must contain at least one element")
 
   if isinstance(a, (bool, np.bool_)) or not isinstance(a, (int, float, np.integer, np.floating)):
     raise TypeError("a must be a real number")
@@ -51,7 +66,7 @@ def ode(f, y0, a, b, samples, method="euler"):
 
   status = func(
     n,
-    f,
+    callback,
     y0.ctypes.data_as(_double_pointer),
     a,
     b,
