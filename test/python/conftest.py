@@ -52,7 +52,7 @@ def pytest_runtest_logreport(report):
 
 
 def format_failure(filename, failure):
-  print(f"\n[FAIL] {filename}:{failure['line']}")
+  print(f"\n\033[31m[FAIL]\033[0m {filename}:{failure['line']}")
   print(f"       Test:      {failure['name']}")
 
   exception = failure["message"].split(":", 1)[0]
@@ -82,10 +82,13 @@ def pytest_sessionfinish(session, exitstatus):
       print()
 
     # Print file summary afterward
-    status = "PASS" if result["failed"] == 0 else "FAIL"
+    if result["failed"] == 0:
+      status = "\033[32m[PASS]\033[0m"
+    else:
+      status = "\033[31m[FAIL]\033[0m"
 
     print(
-      f"[{status}] {filename:<29} | "
+      f"{status} {filename:<29} | "
       f"({result['duration'] * 1000:.2f} ms)"
     )
 
@@ -93,19 +96,19 @@ def pytest_sessionfinish(session, exitstatus):
   print("-" * 50)
 
   print(
-    f"[SUMMARY] {passed}/{total} tests passed, "
+    f"\033[33m[SUMMARY]\033[0m {passed}/{total} tests passed, "
     f"{failed} failed, {skipped} skipped"
   )
 
-  print(f"[TIME]    {elapsed:.2f} seconds")
+  print(f"\033[33m[TIME]\033[0m    {elapsed:.2f} seconds")
 
   print("-" * 50)
 
   # Final status
   if exitstatus == 0:
-    print("\n[SUCCESS] All Python tests passed.\n")
+    print("\n\033[32m[SUCCESS]\033[0m All Python tests passed.\n")
   else:
-    print("\n[ERROR] Python test suite failed.\n")
+    print("\n\033[31m[ERROR]\033[0m Python test suite failed.\n")
 
 
 

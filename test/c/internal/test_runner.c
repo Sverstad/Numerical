@@ -257,10 +257,10 @@ int main(int argc, char **argv) {
 
   printf(
     "--------------------------------------------------\n"
-    "[SUMMARY] %i/%i tests passed, %i failed\n"
-    "[SUMMARY] %lld/%lld assertions passed, %lld failed\n"
-    "[SUMMARY] %i tests failed to launch\n"
-    "[TIME]    %.2f seconds\n"
+    "\033[33m[SUMMARY]\033[0m %i/%i tests passed, %i failed\n"
+    "\033[33m[SUMMARY]\033[0m %lld/%lld assertions passed, %lld failed\n"
+    "\033[33m[SUMMARY]\033[0m %i tests failed to launch\n"
+    "\033[33m[TIME]\033[0m    %.2f seconds\n"
     "--------------------------------------------------\n",
     results.total-results.failed, results.total+results.launch_errors, results.failed,
     results.assertions-results.failed_assertions, results.assertions, results.failed_assertions,
@@ -269,10 +269,10 @@ int main(int argc, char **argv) {
   );
 
   if (results.failed > 0 || results.launch_errors > 0) {
-    printf("\n[ERROR] C test suite failed.\n\n");
+    printf("\n\033[31m[ERROR]\033[0m C test suite failed.\n\n");
     return EXIT_FAILURE;
   }
 
-  printf("\n[SUCCESS] All C tests passed.\n\n");
+  printf("\n\033[32m[SUCCESS]\033[0m All C tests passed.\n\n");
   return EXIT_SUCCESS;
 }

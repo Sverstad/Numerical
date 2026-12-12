@@ -59,27 +59,42 @@ endif
 
 endif
 
+ifeq ($(OS),Windows_NT)
+ESC := 
+else
+ESC := \033
+endif
+
+YELLOW := $(ESC)[33m
+GREEN  := $(ESC)[32m
+RED    := $(ESC)[31m
+RESET  := $(ESC)[0m
+
 .DEFAULT_GOAL := dummy
 
 .PHONY: dummy all clean rebuild
 
 dummy:
 ifeq ($(OS),Windows_NT)
-	@"$(MAKE)" -q $(TARGET) && echo [BUILD] Nothing to do (up to date). || "$(MAKE)" all
+	@"$(MAKE)" -q $(TARGET) && echo $(YELLOW)[BUILD]$(RESET) Nothing to do (up to date). || "$(MAKE)" all
 else
-	@$(MAKE) -q $(TARGET) && echo "[BUILD] Nothing to do (up to date)." || $(MAKE) all
+	@$(MAKE) -q $(TARGET) && echo "$(YELLOW)[BUILD]$(RESET) Nothing to do (up to date)." || $(MAKE) all
 endif
 
 all: $(TARGET)
 
 $(TARGET): $(OBJECTS)
-	@echo [LD] $(notdir $@)
+ifeq ($(OS),Windows_NT)
+	@echo $(YELLOW)[LD]$(RESET) $(notdir $@)
+else
+	@echo "$(YELLOW)[LD]$(RESET) $(notdir $@)"
+endif
 	@$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 ifeq ($(OS),Windows_NT)
-	@echo. && echo [BUILD] Successfully built target at $@ && echo.
+	@echo. && echo $(GREEN)[BUILD]$(RESET) Successfully built target at $@ && echo.
 else
 	@echo;
-	@echo [BUILD] Successfully built target at $@
+	@echo "$(GREEN)[BUILD]$(RESET) Successfully built target at $@"
 	@echo;
 endif
 
@@ -87,11 +102,12 @@ $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
 ifeq ($(OS),Windows_NT)
 	@if not exist "$(BUILD_DIR)" mkdir "$(BUILD_DIR)"
 	@if not exist "$(SHARED_LIB_DIR)" mkdir "$(SHARED_LIB_DIR)"
+	@echo $(YELLOW)[CC]$(RESET) $(notdir $<)
 else
 	@mkdir -p $(BUILD_DIR)
 	@mkdir -p $(SHARED_LIB_DIR)
+	@echo "$(YELLOW)[CC]$(RESET) $(notdir $<)"
 endif
-	@echo [CC] $(notdir $<)
 	@$(CC) $(CFLAGS) -c $< -o $@
 
 ifeq ($(OS),Windows_NT)
@@ -101,22 +117,22 @@ clean:
 	(for %%D in ($(CLEAN_DIRS)) do ( \
 		if exist "%%D\." ( \
 			set FOUND=1 & \
-			echo [CLEAN] Removing %%D & \
+			echo $(YELLOW)[CLEAN]$(RESET) Removing %%D & \
 			rmdir /S /Q "%%D" \
 		) \
-	)) & call cmd /c "if %%FOUND%% EQU 0 echo [CLEAN] Nothing to remove."
+	)) & call cmd /c "if %%FOUND%% EQU 0 echo $(YELLOW)[CLEAN]$(RESET) Nothing to remove."
 else
 clean:
 	@found=0; \
 	for dir in $(CLEAN_DIRS); do \
 		if [ -d "$$dir" ]; then \
 			found=1; \
-			echo "[CLEAN] Removing $$dir"; \
+			echo "$(YELLOW)[CLEAN]$(RESET) Removing $$dir"; \
 			rm -rf "$$dir"; \
 		fi; \
 	done; \
 	if [ $$found -eq 0 ]; then \
-		echo "[CLEAN] Nothing to remove."; \
+		echo "$(YELLOW)[CLEAN]$(RESET) Nothing to remove."; \
 	fi
 endif
 
@@ -132,16 +148,16 @@ TEST_RUNNER = $(TEST_BUILD_DIR)/test_runner.exe
 
 $(TEST_BUILD_DIR)/%.exe: $(TEST_DIR)/%.c $(OBJECTS)
 	@if not exist "$(TEST_BUILD_DIR)" mkdir "$(TEST_BUILD_DIR)"
-	@echo [CC] $(notdir $<)
+	@echo $(YELLOW)[CC]$(RESET) $(notdir $<)
 	@$(CC) $(TEST_CFLAGS) -o $@ $< $(OBJECTS) $(LDLIBS)
 
 $(TEST_RUNNER): $(TEST_RUNNER_SOURCE)
 	@if not exist "$(TEST_BUILD_DIR)" mkdir "$(TEST_BUILD_DIR)"
-	@echo [CC] Test runner
+	@echo $(YELLOW)[CC]$(RESET) Test runner
 	@$(CC) $(TEST_CFLAGS) -o $@ $<
 
 test-c: $(TEST_RUNNER) $(TEST_EXECUTABLES)
-	@echo. & echo [TEST] Running test suite... & echo.
+	@echo. & echo $(YELLOW)[TEST]$(RESET) Running test suite... & echo.
 	@$(TEST_RUNNER) $(TEST_EXECUTABLES)
 
 else
@@ -150,17 +166,17 @@ TEST_RUNNER = $(TEST_BUILD_DIR)/test_runner
 
 $(TEST_BUILD_DIR)/%: $(TEST_DIR)/%.c $(OBJECTS)
 	@mkdir -p $(TEST_BUILD_DIR)
-	@echo "[CC] $(notdir $<)"
+	@echo "$(YELLOW)[CC]$(RESET) $(notdir $<)"
 	@$(CC) $(TEST_CFLAGS) -o $@ $< $(OBJECTS) $(LDLIBS)
 
 $(TEST_RUNNER): $(TEST_RUNNER_SOURCE)
 	@mkdir -p $(TEST_BUILD_DIR)
-	@echo "[CC] Test runner"
+	@echo "$(YELLOW)[CC]$(RESET) Test runner"
 	@$(CC) $(TEST_CFLAGS) -o $@ $<
 
 test-c: $(TEST_RUNNER) $(TEST_EXECUTABLES)
 	@echo
-	@echo "[TEST] Running C test suite..."
+	@echo "$(YELLOW)[TEST]$(RESET) Running C test suite..."
 	@echo
 	@$(TEST_RUNNER) $(TEST_EXECUTABLES)
 
@@ -168,9 +184,9 @@ endif
 
 test-python: $(TARGET)
 ifeq ($(OS),Windows_NT)
-	@echo [TEST] Running Python test suite... & echo.
+	@echo $(YELLOW)[TEST]$(RESET) Running Python test suite... & echo.
 else
-	@echo "[TEST] Running Python test suite..."
+	@echo "$(YELLOW)[TEST]$(RESET) Running Python test suite..."
 	@echo
 endif
 	@pytest

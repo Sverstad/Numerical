@@ -134,7 +134,7 @@ static inline int nearly_equal(double a, double b) {
     \
     if (!nearly_equal(_actual, _expected)) { \
       printf( \
-        "\n[FAIL] %s:%d\n" \
+        "\n\033[31m[FAIL]\033[0m %s:%d\n" \
         "       Suite:     %s\n" \
         "       Algorithm: %s\n" \
         "       Expected:  %.15g\n" \
@@ -164,11 +164,11 @@ static inline int nearly_equal(double a, double b) {
   } \
   \
   if (stats.failed > 0) { \
-    printf("[FAIL] %-30s| (%.2f ms)\n", TEST_NAME, elapsed_time * 1000.0); \
+    printf("\033[31m[FAIL]\033[0m %-30s| (%.2f ms)\n", TEST_NAME, elapsed_time * 1000.0); \
     return EXIT_FAILURE; \
   } \
   \
-  printf("[PASS] %-30s| (%.2f ms)\n", TEST_NAME, elapsed_time * 1000.0); \
+  printf("\033[32m[PASS]\033[0m %-30s| (%.2f ms)\n", TEST_NAME, elapsed_time * 1000.0); \
   return EXIT_SUCCESS; \
 
 #endif
