@@ -40,7 +40,7 @@ static inline int nearly_equal(double a, double b) {
   \
   if (!_statement) { \
     printf( \
-      "\n[FAIL] %s:%d\n" \
+      "\n\033[31m[FAIL]\033[0m %s:%d\n" \
       "       Suite:     %s\n" \
       "       Algorithm: %s\n" \
       "       Expected:  true\n" \
@@ -60,7 +60,7 @@ static inline int nearly_equal(double a, double b) {
 \
   if (!nearly_equal(_actual, _expected)) { \
     printf( \
-      "\n[FAIL] %s:%d\n" \
+      "\n\033[31m[FAIL]\033[0m %s:%d\n" \
       "       Suite:     %s\n" \
       "       Algorithm: %s\n" \
       "       Expected:  %.15g\n" \
@@ -81,7 +81,7 @@ static inline int nearly_equal(double a, double b) {
 \
   if (_actual != _expected) { \
     printf( \
-      "\n[FAIL] %s:%d\n" \
+      "\n\033[31m[FAIL]\033[0m %s:%d\n" \
       "       Suite:     %s\n" \
       "       Algorithm: %s\n" \
       "       Expected:  %.15g\n" \
@@ -107,7 +107,7 @@ static inline int nearly_equal(double a, double b) {
     \
     if (_actual != _expected) { \
       printf( \
-        "\n[FAIL] %s:%d\n" \
+        "\n\033[31m[FAIL]\033[0m %s:%d\n" \
         "       Suite:     %s\n" \
         "       Algorithm: %s\n" \
         "       Expected:  %.15g\n" \
