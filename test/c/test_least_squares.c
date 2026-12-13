@@ -34,7 +34,7 @@ static void test_correctness(funcptr func) {
 
     status = func(3, 2, A, b, x);
     TEST_ASSERT(status == NUMERICAL_STATUS_SUCCESS);
-    TEST_ASSERT_ARRAY_NEARLY_EQUAL(x, expected_x, 2);
+    TEST_ASSERT_ARRAY_NEAR(x, expected_x, 2);
   }
 
   {
@@ -50,7 +50,7 @@ static void test_correctness(funcptr func) {
 
     status = func(3, 2, A, b, x);
     TEST_ASSERT(status == NUMERICAL_STATUS_SUCCESS);
-    TEST_ASSERT_ARRAY_NEARLY_EQUAL(x, expected_x, 2);
+    TEST_ASSERT_ARRAY_NEAR(x, expected_x, 2);
   }
 
   {
@@ -69,7 +69,7 @@ static void test_correctness(funcptr func) {
     status = func(4, 3, A, b, x);
 
     TEST_ASSERT(status == NUMERICAL_STATUS_SUCCESS);
-    TEST_ASSERT_ARRAY_NEARLY_EQUAL(x, expected_x, 3);
+    TEST_ASSERT_ARRAY_NEAR(x, expected_x, 3);
   }
 
   {
@@ -118,7 +118,7 @@ static void test_correctness(funcptr func) {
     status = func(15, 7, A, b, x);
 
     TEST_ASSERT(status == NUMERICAL_STATUS_SUCCESS);
-    TEST_ASSERT_ARRAY_NEARLY_EQUAL(x, expected_x, 7);
+    TEST_ASSERT_ARRAY_NEAR(x, expected_x, 7);
   }
 }
 
@@ -179,7 +179,7 @@ static void test_invalid_arguments(funcptr func) {
   status = func(3, 2, A, b, x);
   TEST_ASSERT(status == NUMERICAL_STATUS_NONFINITE_ARGUMENT);
 
-  TEST_ASSERT_ARRAY_NEARLY_EQUAL(x, expected_x, 2);
+  TEST_ASSERT_ARRAY_NEAR(x, expected_x, 2);
 }
 
 
@@ -200,7 +200,7 @@ static void test_numerical_failure(funcptr func) {
   status = func(3, 2, A, b, x);
   TEST_ASSERT(status == NUMERICAL_STATUS_NUMERICAL_FAILURE);
 
-  TEST_ASSERT_ARRAY_NEARLY_EQUAL(x, expected_x, 2);
+  TEST_ASSERT_ARRAY_NEAR(x, expected_x, 2);
 }
 
 

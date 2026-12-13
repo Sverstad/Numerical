@@ -42,8 +42,8 @@ static void test_correctness_decomposition(funcptr func) {
   status = func(3, 2, A, Q, R);
 
   TEST_ASSERT(status == NUMERICAL_STATUS_SUCCESS);
-  TEST_ASSERT_ARRAY_NEARLY_EQUAL(&Q[0][0], &expected_Q[0][0], 6);
-  TEST_ASSERT_ARRAY_NEARLY_EQUAL(&R[0][0], &expected_R[0][0], 4);
+  TEST_ASSERT_ARRAY_NEAR(&Q[0][0], &expected_Q[0][0], 6);
+  TEST_ASSERT_ARRAY_NEAR(&R[0][0], &expected_R[0][0], 4);
 }
 
 

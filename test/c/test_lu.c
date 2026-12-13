@@ -52,8 +52,8 @@ static void test_correctness_decomposition(funcptr_decomposition func) {
 
     status = func(3, A, L, U, perm);
     TEST_ASSERT(status == NUMERICAL_STATUS_SUCCESS);
-    TEST_ASSERT_ARRAY_NEARLY_EQUAL(&L[0][0], &expected_L[0][0], 9);
-    TEST_ASSERT_ARRAY_NEARLY_EQUAL(&U[0][0], &expected_U[0][0], 9);
+    TEST_ASSERT_ARRAY_NEAR(&L[0][0], &expected_L[0][0], 9);
+    TEST_ASSERT_ARRAY_NEAR(&U[0][0], &expected_U[0][0], 9);
     for (size_t i = 0; i < 3; i++) {
       TEST_ASSERT(perm[i] == expected_perm[i]);
     }
@@ -91,8 +91,8 @@ static void test_correctness_decomposition(funcptr_decomposition func) {
 
     status = func(3, A, L, U, perm);
     TEST_ASSERT(status == NUMERICAL_STATUS_SUCCESS);
-    TEST_ASSERT_ARRAY_NEARLY_EQUAL(&L[0][0], &expected_L[0][0], 9);
-    TEST_ASSERT_ARRAY_NEARLY_EQUAL(&U[0][0], &expected_U[0][0], 9);
+    TEST_ASSERT_ARRAY_NEAR(&L[0][0], &expected_L[0][0], 9);
+    TEST_ASSERT_ARRAY_NEAR(&U[0][0], &expected_U[0][0], 9);
     for (size_t i = 0; i < 3; i++) {
       TEST_ASSERT(perm[i] == expected_perm[i]);
     }
@@ -242,7 +242,7 @@ static void test_correctness_solver(funcptr_solver func) {
 
     status = func(3, A, b, x);
     TEST_ASSERT(status == NUMERICAL_STATUS_SUCCESS);
-    TEST_ASSERT_ARRAY_NEARLY_EQUAL(x, expected_x, 3);
+    TEST_ASSERT_ARRAY_NEAR(x, expected_x, 3);
   }
 
   {
@@ -258,7 +258,7 @@ static void test_correctness_solver(funcptr_solver func) {
 
     status = func(3, A, b, x);
     TEST_ASSERT(status == NUMERICAL_STATUS_SUCCESS);
-    TEST_ASSERT_ARRAY_NEARLY_EQUAL(x, expected_x, 3);
+    TEST_ASSERT_ARRAY_NEAR(x, expected_x, 3);
   }
 }
 

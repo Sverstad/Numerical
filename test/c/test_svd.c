@@ -52,9 +52,9 @@ static void test_correctness_decomposition(funcptr func) {
     status = func(3, 2, 2, A, U, sigma, V, 100);
     TEST_ASSERT(status == NUMERICAL_STATUS_SUCCESS);
 
-    TEST_ASSERT_ARRAY_NEARLY_EQUAL(&U[0][0], &expected_U[0][0], 6);
-    TEST_ASSERT_ARRAY_NEARLY_EQUAL(sigma, expected_sigma, 2);
-    TEST_ASSERT_ARRAY_NEARLY_EQUAL(&V[0][0], &expected_V[0][0], 4);
+    TEST_ASSERT_ARRAY_NEAR(&U[0][0], &expected_U[0][0], 6);
+    TEST_ASSERT_ARRAY_NEAR(sigma, expected_sigma, 2);
+    TEST_ASSERT_ARRAY_NEAR(&V[0][0], &expected_V[0][0], 4);
   }
 
   {
@@ -80,9 +80,9 @@ static void test_correctness_decomposition(funcptr func) {
     status = func(2, 3, 2, A, U, sigma, V, 100);
     TEST_ASSERT(status == NUMERICAL_STATUS_SUCCESS);
 
-    TEST_ASSERT_ARRAY_NEARLY_EQUAL(&U[0][0], &expected_U[0][0], 4);
-    TEST_ASSERT_ARRAY_NEARLY_EQUAL(sigma, expected_sigma, 2);
-    TEST_ASSERT_ARRAY_NEARLY_EQUAL(&V[0][0], &expected_V[0][0], 6);
+    TEST_ASSERT_ARRAY_NEAR(&U[0][0], &expected_U[0][0], 4);
+    TEST_ASSERT_ARRAY_NEAR(sigma, expected_sigma, 2);
+    TEST_ASSERT_ARRAY_NEAR(&V[0][0], &expected_V[0][0], 6);
   }
 
   {

@@ -29,6 +29,10 @@ extern TestStats stats;
 
 
 static inline int nearly_equal(double a, double b) {
+  if (!isfinite(a) || !isfinite(b)) {
+    return 0;
+  }
+
   return fabs(a - b) <= TOL * fmax(1.0, fmax(fabs(a), fabs(b)));
 }
 
@@ -41,11 +45,10 @@ static inline int nearly_equal(double a, double b) {
   if (!_statement) { \
     printf( \
       "\n\033[31m[FAIL]\033[0m %s:%d\n" \
-      "       Suite:     %s\n" \
-      "       Algorithm: %s\n" \
-      "       Expected:  true\n" \
-      "       Actual:    false\n\n", \
-      TEST_NAME, __LINE__, __func__, algorithm \
+      "       Suite:      %s\n" \
+      "       Algorithm:  %s\n" \
+      "       Expression: %s\n\n", \
+      TEST_NAME, __LINE__, __func__, algorithm, #statement \
     ); \
     stats.failed++; \
   } \
@@ -63,8 +66,8 @@ static inline int nearly_equal(double a, double b) {
       "\n\033[31m[FAIL]\033[0m %s:%d\n" \
       "       Suite:     %s\n" \
       "       Algorithm: %s\n" \
-      "       Expected:  %.15g\n" \
-      "       Actual:    %.15g\n\n", \
+      "       Expected:  %.17g\n" \
+      "       Actual:    %.17g\n\n", \
       TEST_NAME, __LINE__, __func__, algorithm, \
       _expected, _actual \
     ); \
@@ -84,8 +87,8 @@ static inline int nearly_equal(double a, double b) {
       "\n\033[31m[FAIL]\033[0m %s:%d\n" \
       "       Suite:     %s\n" \
       "       Algorithm: %s\n" \
-      "       Expected:  %.15g\n" \
-      "       Actual:    %.15g\n\n", \
+      "       Expected:  %.17g\n" \
+      "       Actual:    %.17g\n\n", \
       TEST_NAME, __LINE__, __func__, algorithm, \
       _expected, _actual \
     ); \
@@ -110,10 +113,11 @@ static inline int nearly_equal(double a, double b) {
         "\n\033[31m[FAIL]\033[0m %s:%d\n" \
         "       Suite:     %s\n" \
         "       Algorithm: %s\n" \
-        "       Expected:  %.15g\n" \
-        "       Actual:    %.15g\n\n", \
+        "       Index:     %zu\n" \
+        "       Expected:  %.17g\n" \
+        "       Actual:    %.17g\n\n", \
         TEST_NAME, __LINE__, __func__, algorithm, \
-        _expected, _actual \
+        i, _expected, _actual \
       ); \
       stats.failed++; \
     } \
@@ -122,7 +126,7 @@ static inline int nearly_equal(double a, double b) {
 
 
 
-#define TEST_ASSERT_ARRAY_NEARLY_EQUAL(actual, expected, size) do { \
+#define TEST_ASSERT_ARRAY_NEAR(actual, expected, size) do { \
   size_t _size = (size); \
   const double *_actual_ptr = (actual); \
   const double *_expected_ptr = (expected); \
@@ -137,10 +141,11 @@ static inline int nearly_equal(double a, double b) {
         "\n\033[31m[FAIL]\033[0m %s:%d\n" \
         "       Suite:     %s\n" \
         "       Algorithm: %s\n" \
-        "       Expected:  %.15g\n" \
-        "       Actual:    %.15g\n\n", \
+        "       Index:     %zu\n" \
+        "       Expected:  %.17g\n" \
+        "       Actual:    %.17g\n\n", \
         TEST_NAME, __LINE__, __func__, algorithm, \
-        _expected, _actual \
+        i, _expected, _actual \
       ); \
       stats.failed++; \
     } \
@@ -160,15 +165,16 @@ static inline int nearly_equal(double a, double b) {
   double elapsed_time = (end.tv_sec - start.tv_sec) + (end.tv_nsec - start.tv_nsec) / 1e9; \
   \
   if (show_stats) { \
-    fprintf(stderr, "[STATS] %d %d\n", stats.total, stats.failed); \
+    fprintf(stderr, "\n[STATS] %d %d %.17g\n", stats.total, stats.failed, elapsed_time); \
+    return stats.failed > 0 ? EXIT_FAILURE : EXIT_SUCCESS; \
   } \
   \
   if (stats.failed > 0) { \
-    printf("\033[31m[FAIL]\033[0m %-30s| (%.2f ms)\n", TEST_NAME, elapsed_time * 1000.0); \
+    printf("\033[31m[FAIL]\033[0m  %-30s| (%.2f ms)\n", TEST_NAME, elapsed_time * 1000.0); \
     return EXIT_FAILURE; \
   } \
   \
-  printf("\033[32m[PASS]\033[0m %-30s| (%.2f ms)\n", TEST_NAME, elapsed_time * 1000.0); \
-  return EXIT_SUCCESS; \
+  printf("\033[32m[PASS]\033[0m  %-30s| (%.2f ms)\n", TEST_NAME, elapsed_time * 1000.0); \
+  return EXIT_SUCCESS;
 
 #endif

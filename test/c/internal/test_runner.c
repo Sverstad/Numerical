@@ -2,68 +2,387 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdbool.h>
+#include <math.h>
+#include <string.h>
 #include <time.h>
 
 #ifdef _WIN32
-#include <string.h>
 #include <windows.h>
 #else
 #include <unistd.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+#include <errno.h>
 #endif
+
+
+
+typedef enum {
+  TEST_PASSED,
+  TEST_FAILED,
+  TEST_CRASHED,
+  TEST_LAUNCH_ERROR,
+  TEST_RUNNER_ERROR,
+  TEST_PROTOCOL_ERROR
+} TestOutcome;
+
+
+
+typedef struct {
+  TestOutcome outcome;
+  int assertions;
+  int failed_assertions;
+  double elapsed_time;
+  char message[256];
+} TestResult;
+
 
 
 typedef struct {
   int total;
   int failed;
+  int crashed;
   int launch_errors;
+  int runner_errors;
+  int protocol_errors;
 
   long long assertions;
   long long failed_assertions;
 } TestResults;
 
 
+
+static bool parse_stats(
+  const char *line,
+  int *assertions,
+  int *failed_assertions,
+  double *elapsed_time
+) {
+  int a, f;
+  double t;
+  char extra;
+
+  if (sscanf(line, "[STATS] %d %d %lf %c", &a, &f, &t, &extra) != 3) {
+    return false;
+  }
+
+  if (a < 0 || f < 0 || f > a) {
+    return false;
+  }
+
+  if (!isfinite(t) || t < 0.0) {
+    return false;
+  }
+
+  *assertions = a;
+  *failed_assertions = f;
+  *elapsed_time = t;
+
+  return true;
+}
+
+
+
+static TestOutcome classify_test(
+  unsigned long exit_code,
+  bool stats_received,
+  int failed_assertions
+) {
+  if (!stats_received) {
+    return TEST_PROTOCOL_ERROR;
+  }
+
+  if (exit_code == EXIT_SUCCESS && failed_assertions == 0) {
+    return TEST_PASSED;
+  }
+
+  if (exit_code == EXIT_FAILURE && failed_assertions > 0) {
+    return TEST_FAILED;
+  }
+
+  return TEST_PROTOCOL_ERROR;
+}
+
+
+
+static void aggregate_result(
+  TestResults *results,
+  TestResult result
+) {
+  results->total++;
+  results->assertions += result.assertions;
+  results->failed_assertions += result.failed_assertions;
+
+  switch (result.outcome) {
+    case TEST_PASSED:
+      break;
+
+    case TEST_FAILED:
+      results->failed++;
+      break;
+
+    case TEST_CRASHED:
+      results->crashed++;
+      break;
+
+    case TEST_LAUNCH_ERROR:
+      results->launch_errors++;
+      break;
+
+    case TEST_RUNNER_ERROR:
+      results->runner_errors++;
+      break;
+
+    case TEST_PROTOCOL_ERROR:
+      results->protocol_errors++;
+      break;
+  }
+}
+
+
+
+static const char *test_name(const char *path) {
+  const char *name = path;
+
+  for (const char *p = path; *p != '\0'; p++) {
+    if (*p == '/' || *p == '\\') {
+      name = p + 1;
+    }
+  }
+
+  return name;
+}
+
+
+
+static void print_test_result(
+  const char *name,
+  TestResult result
+) {
+  switch (result.outcome) {
+    case TEST_PASSED:
+      printf(
+        "\033[32m[PASS]\033[0m  %-30s| (%.2f ms)\n",
+        name, result.elapsed_time * 1000.0
+      );
+      break;
+
+    case TEST_FAILED:
+      printf(
+        "\033[31m[FAIL]\033[0m  %-30s| (%.2f ms)\n",
+        name, result.elapsed_time * 1000.0
+      );
+      break;
+
+    case TEST_CRASHED:
+      printf(
+        "\033[31m[CRASH]\033[0m %-30s| %s\n",
+        name, result.message
+      );
+      break;
+
+    case TEST_LAUNCH_ERROR:
+    case TEST_RUNNER_ERROR:
+    case TEST_PROTOCOL_ERROR:
+      printf(
+        "\033[31m[ERROR]\033[0m %-30s| %s\n",
+        name, result.message
+      );
+      break;
+  }
+
+  fflush(stdout);
+}
+
+
+
 #ifdef _WIN32
 
-static int run_test(const char *path, TestResults *results) {
-  SECURITY_ATTRIBUTES sa = {0};
-  sa.nLength = sizeof(sa);
-  sa.bInheritHandle = TRUE;
+static void windows_error(
+  TestResult *result,
+  const char *operation,
+  DWORD error
+) {
+  char message[192] = {0};
 
-  HANDLE read_pipe;
-  HANDLE write_pipe;
+  DWORD length = FormatMessageA(
+    FORMAT_MESSAGE_FROM_SYSTEM |
+    FORMAT_MESSAGE_IGNORE_INSERTS,
+    NULL,
+    error,
+    0,
+    message,
+    (DWORD)sizeof(message),
+    NULL
+  );
 
-  if (!CreatePipe(&read_pipe, &write_pipe, &sa, 0)) {
-    fprintf(stderr, "CreatePipe failed: %lu\n", GetLastError());
-    return -1;
+  if (length > 0) {
+    while (
+      length > 0 &&
+      (message[length - 1] == '\n' ||
+       message[length - 1] == '\r')
+    ) {
+      message[--length] = '\0';
+    }
+
+    snprintf(
+      result->message, sizeof(result->message),
+      "%s: %s", operation, message
+    );
+  } else {
+    snprintf(
+      result->message, sizeof(result->message),
+      "%s: Windows error %lu",
+      operation, (unsigned long)error
+    );
+  }
+}
+
+
+
+static const char *windows_exception(DWORD exit_code) {
+  switch (exit_code) {
+    case 0xC0000005UL:
+      return "Access violation";
+
+    case 0xC0000006UL:
+      return "In-page error";
+
+    case 0xC000001DUL:
+      return "Illegal instruction";
+
+    case 0xC000008CUL:
+      return "Array bounds exceeded";
+
+    case 0xC000008DUL:
+      return "Floating-point denormal operand";
+
+    case 0xC000008EUL:
+      return "Floating-point division by zero";
+
+    case 0xC000008FUL:
+      return "Floating-point inexact result";
+
+    case 0xC0000090UL:
+      return "Floating-point invalid operation";
+
+    case 0xC0000091UL:
+      return "Floating-point overflow";
+
+    case 0xC0000092UL:
+      return "Floating-point stack check";
+
+    case 0xC0000093UL:
+      return "Floating-point underflow";
+
+    case 0xC0000094UL:
+      return "Integer division by zero";
+
+    case 0xC0000095UL:
+      return "Integer overflow";
+
+    case 0xC0000096UL:
+      return "Privileged instruction";
+
+    case 0xC00000FDUL:
+      return "Stack overflow";
+
+    case 0xC0000374UL:
+      return "Heap corruption";
+
+    case 0xC0000409UL:
+      return "Stack buffer overrun or fast-fail";
+
+    case 0x80000003UL:
+      return "Breakpoint";
+
+    case 3UL:
+      return "Aborted";
+
+    default:
+      return NULL;
+  }
+}
+
+
+
+static TestResult run_test(const char *path) {
+  TestResult result = {
+    .outcome = TEST_RUNNER_ERROR,
+    .assertions = 0,
+    .failed_assertions = 0,
+    .elapsed_time = 0.0,
+    .message = ""
+  };
+
+  HANDLE pipe_read = NULL;
+  HANDLE pipe_write = NULL;
+
+  SECURITY_ATTRIBUTES security = {
+    .nLength = sizeof(SECURITY_ATTRIBUTES),
+    .lpSecurityDescriptor = NULL,
+    .bInheritHandle = TRUE
+  };
+
+  if (!CreatePipe(
+    &pipe_read,
+    &pipe_write,
+    &security,
+    0
+  )) {
+    windows_error(&result, "CreatePipe", GetLastError());
+    return result;
   }
 
-  SetHandleInformation(read_pipe, HANDLE_FLAG_INHERIT, 0);
+  if (!SetHandleInformation(
+    pipe_read,
+    HANDLE_FLAG_INHERIT,
+    0
+  )) {
+    windows_error(
+      &result, "SetHandleInformation", GetLastError()
+    );
+
+    CloseHandle(pipe_read);
+    CloseHandle(pipe_write);
+
+    return result;
+  }
 
   STARTUPINFOA startup = {0};
-  startup.cb = sizeof(startup);
-  startup.dwFlags = STARTF_USESTDHANDLES;
-  startup.hStdOutput = GetStdHandle(STD_OUTPUT_HANDLE);
-  startup.hStdError = write_pipe;
-  startup.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
-
   PROCESS_INFORMATION process = {0};
 
-  size_t cmd_len = strlen(path) + 16;
-  char *cmdline = malloc(cmd_len);
+  startup.cb = sizeof(startup);
+  startup.dwFlags = STARTF_USESTDHANDLES;
+  startup.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
+  startup.hStdOutput = GetStdHandle(STD_OUTPUT_HANDLE);
+  startup.hStdError = pipe_write;
 
-  if (cmdline == NULL) {
-    CloseHandle(read_pipe);
-    CloseHandle(write_pipe);
-    return -1;
+  size_t command_length = strlen(path) + sizeof("\"\" --stats");
+
+  char *command = malloc(command_length);
+
+  if (command == NULL) {
+    snprintf(
+      result.message, sizeof(result.message),
+      "Command line allocation failed"
+    );
+
+    CloseHandle(pipe_read);
+    CloseHandle(pipe_write);
+
+    return result;
   }
 
-  snprintf(cmdline, cmd_len, "\"%s\" --stats", path);
+  snprintf(
+    command, command_length,
+    "\"%s\" --stats", path
+  );
 
   BOOL created = CreateProcessA(
-    NULL,
-    cmdline,
+    path,
+    command,
     NULL,
     NULL,
     TRUE,
@@ -74,103 +393,269 @@ static int run_test(const char *path, TestResults *results) {
     &process
   );
 
-  free(cmdline);
+  DWORD launch_error = created ? ERROR_SUCCESS : GetLastError();
 
-  CloseHandle(write_pipe);
+  free(command);
+  CloseHandle(pipe_write);
 
   if (!created) {
-    fprintf(stderr, "CreateProcess failed: %lu\n", GetLastError());
-    CloseHandle(read_pipe);
-    return -1;
+    windows_error(
+      &result, "Launch failed", launch_error
+    );
+
+    CloseHandle(pipe_read);
+
+    result.outcome = TEST_LAUNCH_ERROR;
+    return result;
   }
 
+  CloseHandle(process.hThread);
+
   char buffer[4096];
-  char line[4096];
-  size_t line_len = 0;
+  char line[256];
+
+  size_t line_length = 0;
+
+  bool line_overflow = false;
+  bool stats_received = false;
+  bool duplicate_stats = false;
+  bool invalid_output = false;
+  bool read_error = false;
 
   int assertions = 0;
   int failed_assertions = 0;
+  double elapsed_time = 0.0;
 
-  DWORD bytes_read;
+  for (;;) {
+    DWORD bytes_read = 0;
 
-  while (ReadFile(read_pipe, buffer, sizeof(buffer), &bytes_read, NULL) && bytes_read > 0) {
+    BOOL success = ReadFile(
+      pipe_read,
+      buffer,
+      (DWORD)sizeof(buffer),
+      &bytes_read,
+      NULL
+    );
+
+    if (!success) {
+      DWORD error = GetLastError();
+
+      if (error != ERROR_BROKEN_PIPE) {
+        windows_error(&result, "ReadFile", error);
+        read_error = true;
+      }
+
+      break;
+    }
+
+    if (bytes_read == 0) {
+      break;
+    }
 
     for (DWORD i = 0; i < bytes_read; i++) {
-      if (buffer[i] == '\n' || line_len == sizeof(line) - 1) {
-        line[line_len] = '\0';
+      char c = buffer[i];
 
-        int a, f;
-        if (sscanf(line, "[STATS] %d %d", &a, &f) == 2) {
-          assertions = a;
-          failed_assertions = f;
+      if (c == '\n') {
+        if (!line_overflow) {
+          if (
+            line_length > 0 &&
+            line[line_length - 1] == '\r'
+          ) {
+            line_length--;
+          }
+
+          line[line_length] = '\0';
+
+          if (line_length > 0) {
+            int a, f;
+            double t;
+
+            if (parse_stats(line, &a, &f, &t)) {
+              if (stats_received) {
+                duplicate_stats = true;
+              } else {
+                assertions = a;
+                failed_assertions = f;
+                elapsed_time = t;
+                stats_received = true;
+              }
+            } else {
+              invalid_output = true;
+            }
+          }
         }
 
-        line_len = 0;
-      } else {
-        line[line_len++] = buffer[i];
+        line_length = 0;
+        line_overflow = false;
+
+      } else if (c == '\0') {
+        invalid_output = true;
+        line_overflow = true;
+
+      } else if (!line_overflow) {
+        if (line_length < sizeof(line) - 1) {
+          line[line_length++] = c;
+        } else {
+          invalid_output = true;
+          line_overflow = true;
+        }
       }
     }
   }
 
-  if (line_len > 0) {
-    line[line_len] = '\0';
-
-    int a, f;
-    if (sscanf(line, "[STATS] %d %d", &a, &f) == 2) {
-      assertions = a;
-      failed_assertions = f;
-    }
+  if (line_length > 0 || line_overflow) {
+    invalid_output = true;
   }
 
-  CloseHandle(read_pipe);
+  CloseHandle(pipe_read);
 
-  WaitForSingleObject(process.hProcess, INFINITE);
+  DWORD wait_status = WaitForSingleObject(
+    process.hProcess,
+    INFINITE
+  );
 
-  DWORD exit_code = 0;
-  GetExitCodeProcess(process.hProcess, &exit_code);
+  if (wait_status != WAIT_OBJECT_0) {
+    if (wait_status == WAIT_FAILED) {
+      windows_error(
+        &result, "WaitForSingleObject", GetLastError()
+      );
+    } else {
+      snprintf(
+        result.message, sizeof(result.message),
+        "Unexpected wait status"
+      );
+    }
 
-  CloseHandle(process.hThread);
+    CloseHandle(process.hProcess);
+    return result;
+  }
+
+  DWORD exit_code;
+
+  if (!GetExitCodeProcess(
+    process.hProcess,
+    &exit_code
+  )) {
+    windows_error(
+      &result, "GetExitCodeProcess", GetLastError()
+    );
+
+    CloseHandle(process.hProcess);
+    return result;
+  }
+
   CloseHandle(process.hProcess);
 
-  results->total++;
-  results->assertions += assertions;
-  results->failed_assertions += failed_assertions;
-
-  if (exit_code != EXIT_SUCCESS) {
-    results->failed++;
-    return 1;
+  if (read_error) {
+    return result;
   }
 
-  return 0;
+  const char *exception = windows_exception(exit_code);
+
+  if (exception != NULL) {
+    snprintf(
+      result.message, sizeof(result.message),
+      "Exception 0x%08lX (%s)",
+      (unsigned long)exit_code,
+      exception
+    );
+
+    result.outcome = TEST_CRASHED;
+    return result;
+  }
+
+  if (duplicate_stats) {
+    snprintf(
+      result.message, sizeof(result.message),
+      "Duplicate statistics"
+    );
+
+    result.outcome = TEST_PROTOCOL_ERROR;
+    return result;
+  }
+
+  if (invalid_output) {
+    snprintf(
+      result.message, sizeof(result.message),
+      "Unexpected stderr output"
+    );
+
+    result.outcome = TEST_PROTOCOL_ERROR;
+    return result;
+  }
+
+  result.outcome = classify_test(
+    exit_code,
+    stats_received,
+    failed_assertions
+  );
+
+  if (result.outcome == TEST_PROTOCOL_ERROR) {
+    snprintf(
+      result.message, sizeof(result.message),
+      "Invalid test protocol"
+    );
+
+    return result;
+  }
+
+  result.assertions = assertions;
+  result.failed_assertions = failed_assertions;
+  result.elapsed_time = elapsed_time;
+
+  return result;
 }
 
 #else
 
-static int run_test(const char *path, TestResults *results) {
+#define CHILD_SETUP_ERROR 126
+#define CHILD_EXEC_ERROR  127
+
+static TestResult run_test(const char *path) {
+  TestResult result = {
+    .outcome = TEST_RUNNER_ERROR,
+    .assertions = 0,
+    .failed_assertions = 0,
+    .elapsed_time = 0.0,
+    .message = ""
+  };
+
   int pipefd[2];
 
   if (pipe(pipefd) == -1) {
-    perror("pipe");
-    return -1;
+    snprintf(
+      result.message, sizeof(result.message),
+      "pipe: %s", strerror(errno)
+    );
+
+    return result;
   }
 
   pid_t pid = fork();
 
   if (pid == -1) {
-    perror("fork");
+    snprintf(
+      result.message, sizeof(result.message),
+      "fork: %s", strerror(errno)
+    );
+
     close(pipefd[0]);
     close(pipefd[1]);
-    return -1;
+
+    result.outcome = TEST_LAUNCH_ERROR;
+    return result;
   }
 
   if (pid == 0) {
     close(pipefd[0]);
 
     if (dup2(pipefd[1], STDERR_FILENO) == -1) {
-      _exit(127);
+      _exit(CHILD_SETUP_ERROR);
     }
 
-    close(pipefd[1]);
+    if (pipefd[1] != STDERR_FILENO) {
+      close(pipefd[1]);
+    }
 
     char *child_argv[] = {
       (char *)path,
@@ -180,8 +665,7 @@ static int run_test(const char *path, TestResults *results) {
 
     execv(path, child_argv);
 
-    perror("execv");
-    _exit(127);
+    _exit(CHILD_EXEC_ERROR);
   }
 
   close(pipefd[1]);
@@ -189,90 +673,240 @@ static int run_test(const char *path, TestResults *results) {
   FILE *stream = fdopen(pipefd[0], "r");
 
   if (stream == NULL) {
-    perror("fdopen");
+    snprintf(
+      result.message, sizeof(result.message),
+      "fdopen: %s", strerror(errno)
+    );
+
     close(pipefd[0]);
-    waitpid(pid, NULL, 0);
-    return -1;
+
+    while (waitpid(pid, NULL, 0) == -1 && errno == EINTR) {
+    }
+
+    return result;
   }
 
   char *line = NULL;
   size_t capacity = 0;
 
+  bool stats_received = false;
+  bool duplicate_stats = false;
+  bool invalid_output = false;
+
   int assertions = 0;
   int failed_assertions = 0;
+  double elapsed_time = 0.0;
 
   while (getline(&line, &capacity, stream) != -1) {
-    if(sscanf(
-      line,
-      "[STATS] %d %d",
-      &assertions,
-      &failed_assertions
-    ) != 2) {
+    int a, f;
+    double t;
 
+    if (parse_stats(line, &a, &f, &t)) {
+      if (stats_received) {
+        duplicate_stats = true;
+      } else {
+        assertions = a;
+        failed_assertions = f;
+        elapsed_time = t;
+        stats_received = true;
+      }
+    } else if (strcmp(line, "\n") != 0) {
+      invalid_output = true;
     }
+  }
+
+  bool read_error = ferror(stream) != 0;
+
+  if (read_error) {
+    snprintf(
+      result.message, sizeof(result.message),
+      "getline: %s", strerror(errno)
+    );
   }
 
   free(line);
   fclose(stream);
 
   int status;
+  pid_t waited;
 
-  if (waitpid(pid, &status, 0) == -1) {
-    perror("waitpid");
-    return -1;
+  do {
+    waited = waitpid(pid, &status, 0);
+  } while (waited == -1 && errno == EINTR);
+
+  if (waited == -1) {
+    snprintf(
+      result.message, sizeof(result.message),
+      "waitpid: %s", strerror(errno)
+    );
+
+    return result;
   }
 
-  results->total++;
-  results->assertions += assertions;
-  results->failed_assertions += failed_assertions;
-
-  if (!WIFEXITED(status) || WEXITSTATUS(status) != EXIT_SUCCESS) {
-    results->failed++;
-    return 1;
+  if (read_error) {
+    return result;
   }
 
-  return 0;
+  if (WIFSIGNALED(status)) {
+    int signal_number = WTERMSIG(status);
+
+    snprintf(
+      result.message, sizeof(result.message),
+      "Signal %d (%s)",
+      signal_number,
+      strsignal(signal_number)
+    );
+
+    result.outcome = TEST_CRASHED;
+    return result;
+  }
+
+  if (!WIFEXITED(status)) {
+    snprintf(
+      result.message, sizeof(result.message),
+      "Unexpected process status"
+    );
+
+    return result;
+  }
+
+  int exit_code = WEXITSTATUS(status);
+
+  if (exit_code == CHILD_SETUP_ERROR) {
+    snprintf(
+      result.message, sizeof(result.message),
+      "Child setup failed"
+    );
+
+    result.outcome = TEST_RUNNER_ERROR;
+    return result;
+  }
+
+  if (exit_code == CHILD_EXEC_ERROR) {
+    snprintf(
+      result.message, sizeof(result.message),
+      "Launch failed"
+    );
+
+    result.outcome = TEST_LAUNCH_ERROR;
+    return result;
+  }
+
+  if (duplicate_stats) {
+    snprintf(
+      result.message, sizeof(result.message),
+      "Duplicate statistics"
+    );
+
+    result.outcome = TEST_PROTOCOL_ERROR;
+    return result;
+  }
+
+  if (invalid_output) {
+    snprintf(
+      result.message, sizeof(result.message),
+      "Unexpected stderr output"
+    );
+
+    result.outcome = TEST_PROTOCOL_ERROR;
+    return result;
+  }
+
+  result.outcome = classify_test(
+    exit_code,
+    stats_received,
+    failed_assertions
+  );
+
+  if (result.outcome == TEST_PROTOCOL_ERROR) {
+    snprintf(
+      result.message, sizeof(result.message),
+      "Invalid test protocol"
+    );
+
+    return result;
+  }
+
+  result.assertions = assertions;
+  result.failed_assertions = failed_assertions;
+  result.elapsed_time = elapsed_time;
+
+  return result;
 }
 
 #endif
 
 
 
-int main(int argc, char **argv) {
-  TestResults results = {0};
-
-  struct timespec start, end;
-  clock_gettime(CLOCK_MONOTONIC, &start);
-
-  for (int i = 1; i < argc; i++) {
-    int result = run_test(argv[i], &results);
-
-    if (result == -1) {
-      results.launch_errors++;
-    }
-  }
-  
-  clock_gettime(CLOCK_MONOTONIC, &end);
-  double elapsed_time = (end.tv_sec - start.tv_sec) + (end.tv_nsec - start.tv_nsec) / 1e9;
-
-  printf(
-    "--------------------------------------------------\n"
-    "\033[33m[SUMMARY]\033[0m %i/%i tests passed, %i failed\n"
-    "\033[33m[SUMMARY]\033[0m %lld/%lld assertions passed, %lld failed\n"
-    "\033[33m[SUMMARY]\033[0m %i tests failed to launch\n"
-    "\033[33m[TIME]\033[0m    %.2f seconds\n"
-    "--------------------------------------------------\n",
-    results.total-results.failed, results.total+results.launch_errors, results.failed,
-    results.assertions-results.failed_assertions, results.assertions, results.failed_assertions,
-    results.launch_errors,
-    elapsed_time
-  );
-
-  if (results.failed > 0 || results.launch_errors > 0) {
-    printf("\n\033[31m[ERROR]\033[0m C test suite failed.\n\n");
+int main(int argc, char *argv[]) {
+  if (argc < 2) {
+    fprintf(stderr, "Usage: %s <test> [test ...]\n", argv[0]);
     return EXIT_FAILURE;
   }
 
-  printf("\n\033[32m[SUCCESS]\033[0m All C tests passed.\n\n");
+  TestResults results = {0};
+  struct timespec start, end;
+
+  if (clock_gettime(CLOCK_MONOTONIC, &start) != 0) {
+    perror("clock_gettime");
+    return EXIT_FAILURE;
+  }
+
+  for (int i = 1; i < argc; i++) {
+    TestResult result = run_test(argv[i]);
+
+    print_test_result(test_name(argv[i]), result);
+    aggregate_result(&results, result);
+  }
+
+  if (clock_gettime(CLOCK_MONOTONIC, &end) != 0) {
+    perror("clock_gettime");
+    return EXIT_FAILURE;
+  }
+
+  double elapsed_time =
+    (end.tv_sec - start.tv_sec) +
+    (end.tv_nsec - start.tv_nsec) / 1e9;
+
+  int passed = results.total
+    - results.failed
+    - results.crashed
+    - results.launch_errors
+    - results.runner_errors
+    - results.protocol_errors;
+
+  long long passed_assertions =
+    results.assertions - results.failed_assertions;
+
+  printf(
+    "\n"
+    "--------------------------------------------------\n"
+    "\033[33m[SUMMARY]\033[0m Tests passed:       %d/%d\n"
+    "\033[33m[SUMMARY]\033[0m Assertions passed:  %lld/%lld\n"
+    "\033[33m[SUMMARY]\033[0m Tests failed:       %d\n"
+    "\033[33m[SUMMARY]\033[0m Tests crashed:      %d\n"
+    "\033[33m[SUMMARY]\033[0m Launch errors:      %d\n"
+    "\033[33m[SUMMARY]\033[0m Runner errors:      %d\n"
+    "\033[33m[SUMMARY]\033[0m Protocol errors:    %d\n"
+    "\033[33m[TIME]\033[0m    Elapsed time:       %.2f seconds\n"
+    "--------------------------------------------------\n\n",
+    passed,
+    results.total,
+    passed_assertions,
+    results.assertions,
+    results.failed,
+    results.crashed,
+    results.launch_errors,
+    results.runner_errors,
+    results.protocol_errors,
+    elapsed_time
+  );
+
+  if (passed != results.total) {
+    printf("\033[31m[FAIL]\033[0m C test suite failed.\n\n");
+    return EXIT_FAILURE;
+  }
+
+  printf("\033[32m[PASS]\033[0m C test suite passed.\n\n");
   return EXIT_SUCCESS;
 }
