@@ -14,8 +14,6 @@ from .core import (
 
 def least_squares(A, b, method="qr"):
   """
-  Function: least_squares
-  ----------------------
   Computes the least squares solution for the system Ax = b
   using the specified method.
 
@@ -60,6 +58,23 @@ def least_squares(A, b, method="qr"):
   -----
   The input matrix A and vector b are converted to contiguous
   numpy.float64 arrays before validation.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    import numerical
+
+    A = np.array([
+        [1.0, 0.0],
+        [1.0, 1.0],
+        [1.0, 2.0]
+    ])
+    b = np.array([1.0, 3.0, 5.0])
+
+    x = numerical.least_squares(A, b, method="qr")
+    print(x)
   """
 
   A = _as_matrix(A)
@@ -100,8 +115,6 @@ def least_squares(A, b, method="qr"):
 
 def svd(A, max_sweeps=100):
   """
-  Function: svd
-  -------------
   Computes the singular value decomposition of a matrix A.
 
   Parameters
@@ -145,6 +158,25 @@ def svd(A, max_sweeps=100):
   -----
   The input matrix A is converted to a contiguous numpy.float64
   array before validation.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    import numerical
+
+    A = np.array([
+        [1.0, 2.0],
+        [3.0, 4.0],
+        [5.0, 6.0]
+    ])
+
+    U, sigma, V = numerical.svd(A)
+    A_reconstructed = U @ np.diag(sigma) @ V.T
+
+    print(sigma)
+    print(A_reconstructed)
   """
 
   A = _as_matrix(A)
@@ -219,6 +251,24 @@ def qr(A):
   -----
   The input matrix A is converted to a contiguous numpy.float64
   array before validation.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    import numerical
+
+    A = np.array([
+        [1.0, 2.0],
+        [3.0, 4.0],
+        [5.0, 6.0]
+    ])
+
+    Q, R = numerical.qr(A)
+    print(Q)
+    print(R)
+    print(Q @ R)  # Reconstruct A
   """
 
   A = _as_matrix(A)
@@ -281,6 +331,23 @@ def lu(A):
   -----
   The input matrix A is converted to a contiguous numpy.float64
   array before validation.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    import numerical
+
+    A = np.array([
+        [3.0, 1.0],
+        [1.0, 2.0]
+    ])
+
+    L, U, perm = numerical.lu(A)
+    print(L)
+    print(U)
+    print(perm)
   """
 
   A = _as_matrix(A)
@@ -342,6 +409,22 @@ def lu_solver(A, b):
   -----
   The input matrix A and vector b are converted to contiguous
   numpy.float64 arrays before validation.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numpy as np
+    import numerical
+
+    A = np.array([
+        [3.0, 1.0],
+        [1.0, 2.0]
+    ])
+    b = np.array([9.0, 8.0])
+
+    x = numerical.lu_solver(A, b)
+    print(x)
   """
 
   A = _as_matrix(A)

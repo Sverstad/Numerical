@@ -12,8 +12,6 @@ from .core import (
 
 def interpolation(x, y, samples, method="newton"):
   """
-  Function: interpolation
-  -----------------------
   Computes an interpolating polynomial of the provided points using
   the specified interpolation method.
 
@@ -65,6 +63,18 @@ def interpolation(x, y, samples, method="newton"):
   -----
   The input arrays x and y are converted to contiguous
   numpy.float64 arrays before validation.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numerical
+
+    x = [0.0, 1.0, 2.0]
+    y = [0.0, 1.0, 4.0]
+
+    values = numerical.interpolation(x, y, samples=5, method="newton")
+    print(values)
   """
 
   x = _as_vector(x)
@@ -114,8 +124,6 @@ def interpolation(x, y, samples, method="newton"):
 
 def chebyshev_nodes(start, end, n):
   """
-  Function: chebyshev_nodes
-  -------------------------
   Computes n Chebyshev nodes on the interval [start, end].
 
   Parameters
@@ -150,6 +158,19 @@ def chebyshev_nodes(start, end, n):
 
   NumericalError
     If the underlying C routine fails.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numerical
+
+    x = numerical.chebyshev_nodes(-1.0, 1.0, n=5)
+    y = x**2
+
+    values = numerical.interpolation(x, y, samples=20, method="lagrange")
+    print(x)
+    print(values)
   """
 
   if isinstance(start, (bool, np.bool_)) or not isinstance(start, (int, float, np.integer, np.floating)):

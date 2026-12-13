@@ -11,8 +11,6 @@ from .core import (
 
 def quadrature(f, n, a, b, method="trapez"):
   """
-  Function: quadrature
-  --------------------
   Computes the definite integral of a function over an interval
   using the specified numerical integration method.
 
@@ -68,6 +66,24 @@ def quadrature(f, n, a, b, method="trapez"):
   NumericalError
     If the underlying C routine fails, including if the computed
     integral is non-finite.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numerical
+
+    f = lambda x: x**2
+
+    trapezoidal = numerical.quadrature(
+        f, n=100, a=0.0, b=1.0, method="trapez"
+    )
+    simpsons = numerical.quadrature(
+        f, n=100, a=0.0, b=1.0, method="simpsons"
+    )
+
+    print(trapezoidal)
+    print(simpsons)
   """
 
   if not callable(f):

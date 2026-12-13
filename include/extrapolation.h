@@ -46,12 +46,12 @@ numerical_status richardson(
  * @note The estimate d1 must be calculated using step size h/2.
  * @note The estimate d2 must be calculated using step size h.
  * @note Both estimates must have a leading error term proportional to h^(2*k).
- * @note The calculated derivative is stored in extrapolation.
+ * @note The calculated extrapolation is stored in extrapolation.
  * @note Outputs remain unchanged on failure.
  *
  * @return NUMERICAL_STATUS_SUCCESS on success.
  * @return NUMERICAL_STATUS_INVALID_ARGUMENT if an argument is invalid.
- * @return NUMERICAL_STATUS_NUMERICAL_FAILURE if the computed derivative
+ * @return NUMERICAL_STATUS_NUMERICAL_FAILURE if the computed extrapolation
  *         is non-finite.
  */
 numerical_status romberg(

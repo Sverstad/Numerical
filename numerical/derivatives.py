@@ -11,8 +11,6 @@ from .core import (
 
 def first_derivative(f, x, h):
   """
-  Function: first_derivative
-  --------------------------
   Computes the first derivative using the three-point formula.
 
   Parameters
@@ -41,6 +39,22 @@ def first_derivative(f, x, h):
   NumericalError
     If the underlying C routine fails, including if the computed
     derivative is non-finite.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numerical
+
+    f = lambda x: x**3
+    x = 2.0
+    h = 1e-4
+
+    first = numerical.first_derivative(f, x, h)
+    second = numerical.second_derivative(f, x, h)
+
+    print(first)
+    print(second)
   """
 
   if not callable(f):
@@ -80,8 +94,6 @@ def first_derivative(f, x, h):
 
 def second_derivative(f, x, h):
   """
-  Function: second_derivative
-  ---------------------------
   Computes the second derivative using the three-point formula.
 
   Parameters
@@ -110,6 +122,22 @@ def second_derivative(f, x, h):
   NumericalError
     If the underlying C routine fails, including if the computed
     derivative is non-finite.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numerical
+
+    f = lambda x: x**3
+    x = 2.0
+    h = 1e-4
+
+    first = numerical.first_derivative(f, x, h)
+    second = numerical.second_derivative(f, x, h)
+
+    print(first)
+    print(second)
   """
 
   if not callable(f):

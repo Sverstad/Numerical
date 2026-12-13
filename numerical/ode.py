@@ -12,8 +12,6 @@ from .core import (
 
 def ode(f, y0, a, b, samples, method="euler"):
   """
-  Function: ode
-  -------------
   Computes a solution to a system of ordinary differential equations
   using the specified numerical method.
 
@@ -90,6 +88,25 @@ def ode(f, y0, a, b, samples, method="euler"):
   NumPy arrays. If the supplied function raises an exception or
   produces non-finite derivative values, the callback returns
   False to indicate numerical failure.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numerical
+
+    def f(t, y):
+        return -y
+
+    solution = numerical.ode(
+        f,
+        y0=[1.0],
+        a=0.0,
+        b=1.0,
+        samples=100,
+        method="rk4"
+    )
+    print(solution[-1])  # Approximation at t = 1
   """
 
   if not callable(f):

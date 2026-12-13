@@ -1,6 +1,8 @@
 """
-Numerical methods library.
---------------------------
+Numerical
+---------
+Numerical is a numerical computing library implemented in C with a Python interface.
+The Python interface uses NumPy for array handling and ctypes to communicate with the underlying C library.
 
 Provides numerical methods for:
 - Bezier curves

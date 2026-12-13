@@ -10,8 +10,6 @@ from .core import (
 
 def richardson(d1, d2):
   """
-  Function: richardson
-  --------------------
   Computes an improved estimate using Richardson extrapolation.
 
   Parameters
@@ -38,6 +36,22 @@ def richardson(d1, d2):
   NumericalError
     If the underlying C routine fails, including if the computed
     extrapolation is non-finite.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numerical
+
+    f = lambda x: x**2
+    coarse = numerical.quadrature(f, n=10, a=0.0, b=1.0, method="trapez")
+    fine = numerical.quadrature(f, n=20, a=0.0, b=1.0, method="trapez")
+
+    richardson_result = numerical.richardson(fine, coarse)
+    romberg_result = numerical.romberg(fine, coarse, k=1)
+
+    print(richardson_result)
+    print(romberg_result)
   """
 
   if isinstance(d1, (bool, np.bool_)) or not isinstance(d1, (int, float, np.integer, np.floating)):
@@ -68,19 +82,16 @@ def richardson(d1, d2):
 
 def romberg(d1, d2, k):
   """
-  Function: romberg
-  -----------------
-  Computes an improved estimate using Romberg's method.
+  Computes an improved estimate using one step of Romberg's method.
 
   Parameters
   ----------
   d1 : float
-    Estimate with error of order 2 and step size h/2.
+    Estimate computed with step size h/2, with leading error term proportional to h^(2*k).
   d2 : float
-    Estimate with error of order 2 and step size h.
+    Estimate computed with step size h, with leading error term proportional to h^(2*k).
   k : int
-    Exponent defining the leading error term h^(2*k).
-    Must be between 1 and 2**32 - 1.
+    Positive integer defining the order 2*k of the leading error term.
 
   Returns
   -------
@@ -100,6 +111,22 @@ def romberg(d1, d2, k):
   NumericalError
     If the underlying C routine fails, including if the computed
     extrapolation is non-finite.
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numerical
+
+    f = lambda x: x**2
+    coarse = numerical.quadrature(f, n=10, a=0.0, b=1.0, method="trapez")
+    fine = numerical.quadrature(f, n=20, a=0.0, b=1.0, method="trapez")
+
+    richardson_result = numerical.richardson(fine, coarse)
+    romberg_result = numerical.romberg(fine, coarse, k=1)
+
+    print(richardson_result)
+    print(romberg_result)
   """
 
   if isinstance(d1, (bool, np.bool_)) or not isinstance(d1, (int, float, np.integer, np.floating)):

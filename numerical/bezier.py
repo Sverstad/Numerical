@@ -11,9 +11,6 @@ from .core import (
 
 def bezier(matrix, samples, method="bernstein", dimensions=2):
   """
-  Function: bezier
-  ----------------
-
   Compute cubic Bezier curves using the specified method.
 
   Each row of the input matrix defines one cubic Bezier segment.
@@ -84,6 +81,36 @@ def bezier(matrix, samples, method="bernstein", dimensions=2):
 
   The output arrays contain double-precision floating-point values
   (numpy.float64).
+
+  Examples
+  --------
+  .. code-block:: python
+
+    import numerical
+
+    matrix = [[0.0, 0.0, 1.0, 2.0, 2.0, 2.0, 3.0, 0.0]]
+    x, y = numerical.bezier(matrix, samples=50, method="bernstein")
+
+    print(x)
+    print(y)
+
+  .. code-block:: python
+
+    import numerical
+
+    matrix = [[
+        0.0, 0.0, 0.0,
+        1.0, 2.0, 3.0,
+        2.0, 2.0, 3.0,
+        3.0, 0.0, 0.0
+    ]]
+
+    x, y, z = numerical.bezier(
+        matrix,
+        samples=50,
+        method="de_casteljau",
+        dimensions=3
+    )
   """
 
   matrix = _as_matrix(matrix)
