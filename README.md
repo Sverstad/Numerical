@@ -27,7 +27,7 @@ The Python interface uses NumPy for array handling and `ctypes` to communicate w
 Clone the repository:
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/Sverstad/Numerical
 cd Numerical
 ```
 
