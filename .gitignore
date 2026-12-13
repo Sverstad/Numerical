@@ -2,7 +2,9 @@
 build/
 __pycache__/
 */lib/
-.pytest_cache
+.pytest_cache/
+numerical.egg-info/
+dist/
 
 
 

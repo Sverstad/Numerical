@@ -1,3 +1,29 @@
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+
+[project]
+name = "numerical"
+version = "0.1.0"
+description = "A numerical methods library implemented in C with a Python interface."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+  "numpy>=1.24"
+]
+
+
+[tool.setuptools]
+packages = ["numerical"]
+include-package-data = true
+
+
+[tool.setuptools.package-data]
+numerical = ["lib/*"]
+
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["test/python"]
