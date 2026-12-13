@@ -60,12 +60,14 @@ python -m venv .venv
 make install PYTHON=.venv/bin/python
 ```
 
-On windows:
+On Windows:
 
 ```bash
 python -m venv .venv
 make install PYTHON=.venv/Scripts/python.exe
 ```
+
+Make sure `build` is installed in the virtual environment.
 
 ## Examples
 
