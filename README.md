@@ -19,6 +19,7 @@ The Python interface uses NumPy for array handling and `ctypes` to communicate w
 - Python 3.9 or later
 - NumPy 1.24 or later
 - Python `build` package
+- Python `pytest` package
 - GCC or another compatible C compiler
 - GNU Make
 
@@ -45,17 +46,25 @@ To build and install the Python package:
 make install
 ```
 
-By default, the installation uses the system Python interpreter. To specify another interpreter, pass its path through the `python` variable:
+By default, the Makefile uses the `python` executable found in your PATH.
+To specify another interpreter, override the `PYTHON` Make variable:
 
 ```bash
-make install python=/path/to/python
+make install PYTHON=/path/to/python
 ```
 
 For example, to install into a virtual environment:
 
 ```bash
 python -m venv .venv
-make install python=.venv/bin/python
+make install PYTHON=.venv/bin/python
+```
+
+On windows:
+
+```bash
+python -m venv .venv
+make install PYTHON=.venv/Scripts/python.exe
 ```
 
 ## Examples
@@ -297,7 +306,11 @@ If a native numerical routine reports a failure, the Python interface raises `Nu
 import numerical
 
 try:
-    result = numerical.lu_solver([[3.0, 1.0], [1.0, 2.0]], [9.0, 8.0])
+    result = numerical.lu_solver(
+        [[1.0, 2.0],
+        [2.0, 4.0]],
+        [3.0, 6.0]
+    )
 except numerical.NumericalError as error:
     print(f"Numerical operation failed: {error}")
 ```
