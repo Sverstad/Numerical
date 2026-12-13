@@ -353,22 +353,22 @@ The following functions are exposed through the top-level `numerical` package.
 
 ### Function parameters
 
-| Function | Parameters |
-|---|---|
-| `bezier()` | `matrix`, `samples`, `method`, `dimensions` |
-| `first_derivative()` | `f`, `x`, `h` |
-| `second_derivative()` | `f`, `x`, `h` |
-| `richardson()` | `d1`, `d2` |
-| `romberg()` | `d1`, `d2`, `k` |
-| `interpolation()` | `x`, `y`, `samples`, `method` |
-| `chebyshev_nodes()` | `start`, `end`, `n` |
-| `lu()` | `A` |
-| `lu_solver()` | `A`, `b` |
-| `qr()` | `A` |
-| `svd()` | `A`, `max_sweeps` |
-| `least_squares()` | `A`, `b`, `method` |
-| `ode()` | `f`, `y0`, `a`, `b`, `samples`, `method` |
-| `quadrature()` | `f`, `n`, `a`, `b`, `method` |
+| Function | Parameters | Return Type |
+|---|---|---|
+| `bezier()` | `matrix`, `samples`, `method`, `dimensions` | `tuple` of `numpy.ndarray` |
+| `first_derivative()` | `f`, `x`, `h` | `float` |
+| `second_derivative()` | `f`, `x`, `h` | `float` |
+| `richardson()` | `d1`, `d2` | `float` |
+| `romberg()` | `d1`, `d2`, `k` | `float` |
+| `interpolation()` | `x`, `y`, `samples`, `method` | `numpy.ndarray` |
+| `chebyshev_nodes()` | `start`, `end`, `n` | `numpy.ndarray` |
+| `lu()` | `A` | `tuple` of `numpy.ndarray` |
+| `lu_solver()` | `A`, `b` | `numpy.ndarray` |
+| `qr()` | `A` | `tuple` of `numpy.ndarray` |
+| `svd()` | `A`, `max_sweeps` | `tuple` of `numpy.ndarray` |
+| `least_squares()` | `A`, `b`, `method` | `numpy.ndarray` |
+| `ode()` | `f`, `y0`, `a`, `b`, `samples`, `method` | `numpy.ndarray` |
+| `quadrature()` | `f`, `n`, `a`, `b`, `method` | `float` |
 
 ### Available methods
 
