@@ -400,14 +400,15 @@ The native shared library is loaded from `numerical/lib/`. The library filename 
 
 ```text
 Numerical/
-├── csrc/               # C implementations
-├── include/            # Public C headers
-├── internal/           # Internal headers and utilities
-├── numerical/          # Python package
-│   └── lib/            # Native shared libraries
+├── csrc/                   # C implementations
+├── include/                # Public C headers
+├── internal/               # Internal headers and utilities
+├── numerical/              # Python package
+│   └── lib/                # Native shared libraries
 ├── test/
-│   ├── c/              # C tests
-│   └── python/         # Python tests
+│   ├── c/                  # C tests
+│   │   └── internal/       # C test framework
+│   └── python/             # Python tests
 ├── Makefile
 ├── pyproject.toml
 ├── LICENSE
