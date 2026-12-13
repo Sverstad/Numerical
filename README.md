@@ -4,6 +4,18 @@ Numerical is a numerical computing library implemented in C with a Python interf
 
 The Python interface uses NumPy for array handling and `ctypes` to communicate with the underlying C library.
 
+```python
+import numerical
+
+f = lambda x: x**2
+
+result = numerical.quadrature(
+    f, n=100, a=0.0, b=1.0, method="simpsons"
+)
+
+print(result)  # Approximately 0.333333
+```
+
 ## Features
 
 - **Bézier curves:** Bernstein and De Casteljau algorithms for 2D and 3D curves.
