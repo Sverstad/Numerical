@@ -13,6 +13,55 @@ from .core import (
 
 
 def least_squares(A, b, method="qr"):
+  """
+  Function: least_squares
+  ----------------------
+  Computes the least squares solution for the system Ax = b
+  using the specified method.
+
+  Parameters
+  ----------
+  A : array_like
+    Coefficient matrix with dimensions n by m.
+    Must satisfy n >= m > 0 and contain only finite values.
+  b : array_like
+    Vector of length n containing the right-hand side values.
+    Must contain only finite values.
+  method : str, optional
+    Method used to calculate the least squares solution.
+    Available methods are:
+
+    - 'lu': LU decomposition using normal equations.
+    - 'qr': QR decomposition.
+    - 'svd': Singular value decomposition.
+
+    The default is 'qr'. The method name is case-insensitive.
+
+  Returns
+  -------
+  numpy.ndarray
+    Array of length m containing the least squares solution.
+
+  Raises
+  ------
+  ValueError
+    If A or b contains non-finite values.
+    If A does not satisfy n >= m > 0.
+    If b does not have the same number of elements as A has rows.
+    If method is not 'lu', 'qr', or 'svd'.
+
+  TypeError
+    If method is not a string.
+
+  NumericalError
+    If the underlying C routine fails.
+
+  Notes
+  -----
+  The input matrix A and vector b are converted to contiguous
+  numpy.float64 arrays before validation.
+  """
+
   A = _as_matrix(A)
   b = _as_vector(b)
 
@@ -50,6 +99,54 @@ def least_squares(A, b, method="qr"):
 
 
 def svd(A, max_sweeps=100):
+  """
+  Function: svd
+  -------------
+  Computes the singular value decomposition of a matrix A.
+
+  Parameters
+  ----------
+  A : array_like
+    Matrix with dimensions n by m.
+    Must contain only finite values and satisfy n, m > 0.
+  max_sweeps : int, optional
+    Maximum number of sweeps. Must be between 1 and 2**32 - 1.
+    The default is 100.
+
+  Returns
+  -------
+  tuple of numpy.ndarray
+    A tuple (U, sigma, V) containing:
+
+    U : numpy.ndarray
+      Matrix with dimensions n by r.
+    sigma : numpy.ndarray
+      Array of length r containing the singular values.
+    V : numpy.ndarray
+      Matrix with dimensions m by r.
+
+    Where r = min(n, m).
+
+  Raises
+  ------
+  ValueError
+    If A contains non-finite values.
+    If A does not satisfy n, m > 0.
+    If max_sweeps is outside the range [1, 2**32 - 1].
+
+  TypeError
+    If max_sweeps is not an integer.
+    Boolean values are not accepted as integers.
+
+  NumericalError
+    If the underlying C routine fails.
+
+  Notes
+  -----
+  The input matrix A is converted to a contiguous numpy.float64
+  array before validation.
+  """
+
   A = _as_matrix(A)
 
   n, m = A.shape
@@ -60,7 +157,7 @@ def svd(A, max_sweeps=100):
 
   if isinstance(max_sweeps, (bool, np.bool_)) or not isinstance(max_sweeps, (int, np.integer)):
     raise TypeError("max_sweeps must be an integer")
-  
+
   if not 1 <= max_sweeps <= 2**32 - 1:
     raise ValueError("max_sweeps must be between 1 and 2**32 - 1")
 
@@ -88,8 +185,44 @@ def svd(A, max_sweeps=100):
 
 
 def qr(A):
+  """
+  Function: qr
+  ------------
+  Computes the QR decomposition of a matrix A.
+
+  Parameters
+  ----------
+  A : array_like
+    Matrix with dimensions n by m.
+    Must contain only finite values and satisfy n >= m > 0.
+
+  Returns
+  -------
+  tuple of numpy.ndarray
+    A tuple (Q, R) containing:
+
+    Q : numpy.ndarray
+      Matrix with dimensions n by m.
+    R : numpy.ndarray
+      Matrix with dimensions m by m.
+
+  Raises
+  ------
+  ValueError
+    If A contains non-finite values or does not satisfy
+    n >= m > 0.
+
+  NumericalError
+    If the underlying C routine fails.
+
+  Notes
+  -----
+  The input matrix A is converted to a contiguous numpy.float64
+  array before validation.
+  """
+
   A = _as_matrix(A)
-  
+
   n, m = A.shape
   if n == 0 or m == 0 or n < m:
     raise ValueError("A must satisfy n >= m > 0")
@@ -112,6 +245,44 @@ def qr(A):
 
 
 def lu(A):
+  """
+  Function: lu
+  ------------
+  Computes the LU decomposition of a square matrix A.
+
+  Parameters
+  ----------
+  A : array_like
+    Square matrix with dimensions n by n.
+    Must contain only finite values.
+
+  Returns
+  -------
+  tuple of numpy.ndarray
+    A tuple (L, U, perm) containing:
+
+    L : numpy.ndarray
+      Lower triangular matrix with dimensions n by n.
+    U : numpy.ndarray
+      Upper triangular matrix with dimensions n by n.
+    perm : numpy.ndarray
+      Permutation vector of length n, with dtype numpy.uintp.
+
+  Raises
+  ------
+  ValueError
+    If A contains non-finite values or is not a non-empty square
+    matrix.
+
+  NumericalError
+    If the underlying C routine fails.
+
+  Notes
+  -----
+  The input matrix A is converted to a contiguous numpy.float64
+  array before validation.
+  """
+
   A = _as_matrix(A)
 
   n, m = A.shape
@@ -137,9 +308,45 @@ def lu(A):
 
 
 def lu_solver(A, b):
+  """
+  Function: lu_solver
+  -------------------
+  Solves the linear system Ax = b using LU decomposition.
+
+  Parameters
+  ----------
+  A : array_like
+    Square coefficient matrix with dimensions n by n.
+    Must contain only finite values.
+  b : array_like
+    Vector of length n containing the right-hand side values.
+    Must contain only finite values.
+
+  Returns
+  -------
+  numpy.ndarray
+    Array of length n containing the solution x.
+
+  Raises
+  ------
+  ValueError
+    If A or b contains non-finite values.
+    If A is not a non-empty square matrix.
+    If b does not have the same number of elements as A has rows.
+
+  NumericalError
+    If the underlying C routine fails, including if A is singular
+    or a numerical failure occurs.
+
+  Notes
+  -----
+  The input matrix A and vector b are converted to contiguous
+  numpy.float64 arrays before validation.
+  """
+
   A = _as_matrix(A)
   b = _as_vector(b)
-    
+
   n, m = A.shape
 
   if n != m or n == 0:

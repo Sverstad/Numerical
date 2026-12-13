@@ -9,6 +9,37 @@ from .core import (
 
 
 def richardson(d1, d2):
+  """
+  Function: richardson
+  --------------------
+  Computes an improved estimate using Richardson extrapolation.
+
+  Parameters
+  ----------
+  d1 : float
+    Estimate with error of order 2 and step size h/2.
+  d2 : float
+    Estimate with error of order 2 and step size h.
+
+  Returns
+  -------
+  float
+    Calculated extrapolation.
+
+  Raises
+  ------
+  TypeError
+    If d1 or d2 is not a real number.
+    Boolean values are not accepted as real numbers.
+
+  ValueError
+    If d1 or d2 is non-finite.
+
+  NumericalError
+    If the underlying C routine fails, including if the computed
+    extrapolation is non-finite.
+  """
+
   if isinstance(d1, (bool, np.bool_)) or not isinstance(d1, (int, float, np.integer, np.floating)):
     raise TypeError("d1 must be a real number")
 
@@ -22,7 +53,7 @@ def richardson(d1, d2):
     raise ValueError("d1 and d2 must be finite")
 
   extrapolation = np.empty(1, dtype=np.float64)
-  
+
   status = _lib.richardson(
     d1,
     d2,
@@ -36,6 +67,41 @@ def richardson(d1, d2):
 
 
 def romberg(d1, d2, k):
+  """
+  Function: romberg
+  -----------------
+  Computes an improved estimate using Romberg's method.
+
+  Parameters
+  ----------
+  d1 : float
+    Estimate with error of order 2 and step size h/2.
+  d2 : float
+    Estimate with error of order 2 and step size h.
+  k : int
+    Exponent defining the leading error term h^(2*k).
+    Must be between 1 and 2**32 - 1.
+
+  Returns
+  -------
+  float
+    Calculated extrapolation.
+
+  Raises
+  ------
+  TypeError
+    If d1 or d2 is not a real number, or if k is not an integer.
+    Boolean values are not accepted as real numbers or integers.
+
+  ValueError
+    If d1 or d2 is non-finite, or if k is outside the range
+    [1, 2**32 - 1].
+
+  NumericalError
+    If the underlying C routine fails, including if the computed
+    extrapolation is non-finite.
+  """
+
   if isinstance(d1, (bool, np.bool_)) or not isinstance(d1, (int, float, np.integer, np.floating)):
     raise TypeError("d1 must be a real number")
 
@@ -55,7 +121,7 @@ def romberg(d1, d2, k):
     raise ValueError("k must be between 1 and 2**32 - 1")
 
   extrapolation = np.empty(1, dtype=np.float64)
-  
+
   status = _lib.romberg(
     d1,
     d2,

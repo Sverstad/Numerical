@@ -10,6 +10,82 @@ from .core import (
 
 
 def bezier(matrix, samples, method="bernstein", dimensions=2):
+  """
+  Function: bezier
+  ----------------
+
+  Compute cubic Bezier curves using the specified method.
+
+  Each row of the input matrix defines one cubic Bezier segment.
+  Each segment is sampled independently, with samples uniformly
+  distributed over the interval [0, 1], including both endpoints.
+
+  Parameters
+  ----------
+  matrix : array_like
+    Control-point matrix containing n rows. Each row must contain
+    four control points, with two coordinates per point for 2D
+    curves or three coordinates per point for 3D curves.
+
+    For 2D curves, each row has the form:
+    [x0, y0, x1, y1, x2, y2, x3, y3].
+
+    For 3D curves, each row has the form:
+    [x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3].
+
+  samples : int
+    Number of samples generated per segment. Must be at least two.
+
+  method : str, optional
+    Bezier evaluation method. Available methods are:
+
+    - 'bernstein': Bernstein polynomial representation.
+    - 'de_casteljau': De Casteljau's algorithm.
+
+    The default is 'bernstein'. The method name is case-insensitive.
+
+  dimensions : int, optional
+    Number of dimensions of the Bezier curves. Must be either 2 or 3.
+    The default is 2.
+
+  Returns
+  -------
+  tuple of numpy.ndarray
+    For 2D curves, returns (xp, yp).
+
+    For 3D curves, returns (xp, yp, zp).
+
+    Each returned array has length n * samples and contains the
+    corresponding coordinates of the sampled Bezier curves.
+
+    Each segment occupies a contiguous block of samples elements.
+    Adjacent segments sharing an endpoint produce duplicate samples
+    at their shared boundary.
+
+  Raises
+  ------
+  TypeError
+    If dimensions or samples is not an integer, or if method is not
+    a string. Boolean values are not accepted as integers.
+
+  ValueError
+    If dimensions is not 2 or 3.
+    If the matrix has an invalid shape.
+    If samples is less than two.
+    If n * samples exceeds 2**32 - 1.
+    If method is not 'bernstein' or 'de_casteljau'.
+
+  NumericalError
+    If the underlying C routine fails.
+
+  Notes
+  -----
+  The input matrix is converted using _as_matrix before validation.
+
+  The output arrays contain double-precision floating-point values
+  (numpy.float64).
+  """
+
   matrix = _as_matrix(matrix)
 
   if isinstance(dimensions, (bool, np.bool_)) or not isinstance(dimensions, (int, np.integer)):

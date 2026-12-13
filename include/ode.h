@@ -8,49 +8,30 @@
 
 
 
-/*
- * Function:  euler
- * ----------------
- * Computes a solution to a differential equation using Euler's method.
+/**
+ * @brief Computes a solution to a differential equation using Euler's method.
  *
- * Parameters:
- *   n:
- *     Number of equations in the differential equation system.
- * 
- *   f:
- *     Function on the form dydt = f(t, y) that returns false on numerical failure.
- * 
- *   y0:
- *     Array of n initial values for the solution vector.
- * 
- *   a:
- *     Beginning of the interval.
- * 
- *   b:
- *     End of the interval.
+ * @param n       Number of equations in the differential equation system.
+ * @param f       Function on the form dydt = f(t, y) that returns false on numerical failure.
+ * @param y0      Array of n initial values for the solution vector.
+ * @param a       Beginning of the interval.
+ * @param b       End of the interval.
+ * @param samples Number of equally spaced points to calculate on the interval [a, b].
+ * @param result  Pointer to a writable array of samples vectors, each containing n doubles.
  *
- *   samples:
- *     Number of equally spaced points to calculate on the interval [a, b].
- * 
- *   result:
- *     Pointer to a writable array of samples vectors, each containing n doubles.
+ * @note The number of equations n must not be equal to zero.
+ * @note The number of samples must be at least two.
+ * @note The values a and b must be finite.
+ * @note The function pointer f must reference a valid function that takes
+ *       a double t, a double pointer y and a double pointer dydt, and returns a bool.
+ * @note The array y0 must contain at least n doubles.
+ * @note The pointer result must reference a writable array of samples vectors, each containing n doubles.
+ * @note The array result contains the calculated vectors equally spaced on the interval.
  *
- * Requirements:
- *   - n is not equal to 0.
- *   - samples is at least 2.
- *   - a and b are finite.
- *   - f references a valid function that takes a double t, double *y and double *dydt, and returns a bool.
- *   - y0 references an array of at least n doubles.
- *   - result references a writable array of samples vectors, each containing n doubles.
- *
- * Outputs:
- *   result contains the calculated vectors equally spaced on the interval.
- *
- * Returns:
- *   NUMERICAL_STATUS_SUCCESS on success.
- *   NUMERICAL_STATUS_ALLOCATION_FAILED is allocation fails.
- *   NUMERICAL_STATUS_INVALID_ARGUMENT if an argument is invalid.
- *   NUMERICAL_STATUS_NUMERICAL_FAILURE if the a computed y(t) is non-finite.
+ * @return NUMERICAL_STATUS_SUCCESS on success.
+ * @return NUMERICAL_STATUS_ALLOCATION_FAILED if allocation fails.
+ * @return NUMERICAL_STATUS_INVALID_ARGUMENT if an argument is invalid.
+ * @return NUMERICAL_STATUS_NUMERICAL_FAILURE if a computed y(t) is non-finite.
  */
 numerical_status euler(
   size_t n,
@@ -64,49 +45,32 @@ numerical_status euler(
 
 
 
-/*
- * Function:  rk4
- * --------------
- * Computes a solution to a differential equation using 4th order Runge-Kutta.
+/**
+ * @brief Computes a solution to a differential equation using fourth-order
+ *        Runge-Kutta.
  *
- * Parameters:
- *   n:
- *     Number of equations in the differential equation system.
- * 
- *   f:
- *     Function on the form dydt = f(t, y) that returns false on numerical failure.
- * 
- *   y0:
- *     Array of n initial values for the solution vector.
- * 
- *   a:
- *     Beginning of the interval.
- * 
- *   b:
- *     End of the interval.
+ * @param n       Number of equations in the differential equation system.
+ * @param f       Function on the form dydt = f(t, y) that returns false on numerical failure.
+ * @param y0      Array of n initial values for the solution vector.
+ * @param a       Beginning of the interval.
+ * @param b       End of the interval.
+ * @param samples Number of equally spaced points to calculate on the interval [a, b].
+ * @param result  Pointer to a writable array of samples vectors, each containing n doubles.
  *
- *   samples:
- *     Number of equally spaced points to calculate on the interval [a, b].
- * 
- *   result:
- *     Pointer to a writable array of samples vectors, each containing n doubles.
+ * @note The number of equations n must not be equal to zero.
+ * @note The number of samples must be at least two.
+ * @note The values a and b must be finite.
+ * @note The function pointer f must reference a valid function that takes
+ *       a double t, a double pointer y and a double pointer dydt, and returns a bool.
+ * @note The array y0 must contain at least n doubles.
+ * @note The pointer result must reference a writable array of samples
+ *       vectors, each containing n doubles.
+ * @note The array result contains the calculated vectors equally spaced on the interval.
  *
- * Requirements:
- *   - n is not equal to 0.
- *   - samples is at least 2.
- *   - a and b are finite.
- *   - f references a valid function that takes a double t, double *y and double *dydt, and returns a bool.
- *   - y0 references an array of at least n doubles.
- *   - result references a writable array of samples vectors, each containing n doubles.
- *
- * Outputs:
- *   result contains the calculated vectors equally spaced on the interval.
- *
- * Returns:
- *   NUMERICAL_STATUS_SUCCESS on success.
- *   NUMERICAL_STATUS_ALLOCATION_FAILED is allocation fails.
- *   NUMERICAL_STATUS_INVALID_ARGUMENT if an argument is invalid.
- *   NUMERICAL_STATUS_NUMERICAL_FAILURE if the a computed y(t) is non-finite.
+ * @return NUMERICAL_STATUS_SUCCESS on success.
+ * @return NUMERICAL_STATUS_ALLOCATION_FAILED if allocation fails.
+ * @return NUMERICAL_STATUS_INVALID_ARGUMENT if an argument is invalid.
+ * @return NUMERICAL_STATUS_NUMERICAL_FAILURE if a computed y(t) is non-finite.
  */
 numerical_status rk4(
   size_t n,

@@ -10,6 +10,39 @@ from .core import (
 
 
 def first_derivative(f, x, h):
+  """
+  Function: first_derivative
+  --------------------------
+  Computes the first derivative using the three-point formula.
+
+  Parameters
+  ----------
+  f : callable
+    Function to be differentiated.
+  x : float
+    Point at which the derivative is calculated.
+  h : float
+    Positive step size used in the finite difference approximation.
+
+  Returns
+  -------
+  float
+    Calculated first derivative.
+
+  Raises
+  ------
+  TypeError
+    If f is not callable, or if x or h is not a real number.
+    Boolean values are not accepted as real numbers.
+
+  ValueError
+    If x or h is non-finite, or if h is not greater than zero.
+
+  NumericalError
+    If the underlying C routine fails, including if the computed
+    derivative is non-finite.
+  """
+
   if not callable(f):
     raise TypeError("f must be callable")
 
@@ -46,6 +79,39 @@ def first_derivative(f, x, h):
 
 
 def second_derivative(f, x, h):
+  """
+  Function: second_derivative
+  ---------------------------
+  Computes the second derivative using the three-point formula.
+
+  Parameters
+  ----------
+  f : callable
+    Function to be differentiated.
+  x : float
+    Point at which the derivative is calculated.
+  h : float
+    Positive step size used in the finite difference approximation.
+
+  Returns
+  -------
+  float
+    Calculated second derivative.
+
+  Raises
+  ------
+  TypeError
+    If f is not callable, or if x or h is not a real number.
+    Boolean values are not accepted as real numbers.
+
+  ValueError
+    If x or h is non-finite, or if h is not greater than zero.
+
+  NumericalError
+    If the underlying C routine fails, including if the computed
+    derivative is non-finite.
+  """
+
   if not callable(f):
     raise TypeError("f must be callable")
 

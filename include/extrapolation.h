@@ -7,36 +7,24 @@
 
 
 
-/*
- * Function:  richardson
- * ---------------------
- * Computes a better estimate using Richardson extrapolation.
+/**
+ * @brief Computes a better estimate using Richardson extrapolation.
  *
- * Parameters:
- *   d1:
- *     Estimate with error of order 2 and step size h/2.
- * 
- *   d2:
- *     Estimate with error of order 2 and step size h.
+ * @param d1            Estimate with error of order 2 and step size h/2.
+ * @param d2            Estimate with error of order 2 and step size h.
+ * @param extrapolation Pointer to a writable double where the calculated extrapolation is stored.
  *
- *   extrapolation:
- *     Pointer to a writable double where the calculated extrapolation is stored.
+ * @note The pointer extrapolation must reference a writable double.
+ * @note The estimate d1 must be calculated using step size h/2.
+ * @note The estimate d2 must be calculated using step size h.
+ * @note Both estimates must have a leading error term proportional to h^2.
+ * @note The calculated derivative is stored in extrapolation.
+ * @note Outputs remain unchanged on failure.
  *
- * Requirements:
- *   - extrapolation references a writable double.
- *   - d1 is calculated using step size h/2.
- *   - d2 is calculated using step size h.
- *   - Both estimates have a leading error term proportional to h^2.
- *
- * Outputs:
- *   extrapolation contains the calculated derivative.
- * 
- *   Outputs remain unchanged on failure.
- *
- * Returns:
- *   NUMERICAL_STATUS_SUCCESS on success.
- *   NUMERICAL_STATUS_INVALID_ARGUMENT if an argument is invalid.
- *   NUMERICAL_STATUS_NUMERICAL_FAILURE if the computed derivative is non-finite.
+ * @return NUMERICAL_STATUS_SUCCESS on success.
+ * @return NUMERICAL_STATUS_INVALID_ARGUMENT if an argument is invalid.
+ * @return NUMERICAL_STATUS_NUMERICAL_FAILURE if the computed derivative
+ *         is non-finite.
  */
 numerical_status richardson(
   double d1,
@@ -46,39 +34,25 @@ numerical_status richardson(
 
 
 
-/*
- * Function:  romberg
- * ------------------
- * Computes a better estimate using Romberg's method.
+/**
+ * @brief Computes a better estimate using Romberg's method.
  *
- * Parameters:
- *   d1:
- *     Estimate with error of order 2 and step size h/2.
- * 
- *   d2:
- *     Estimate with error of order 2 and step size h.
- * 
- *   k:
- *     Exponent defining the leading error term h^(2*k).
+ * @param d1            Estimate with error of order 2 and step size h/2.
+ * @param d2            Estimate with error of order 2 and step size h.
+ * @param k             Exponent defining the leading error term h^(2*k).
+ * @param extrapolation Pointer to a writable double where the calculated extrapolation is stored.
  *
- *   extrapolation:
- *     Pointer to a writable double where the calculated extrapolation is stored.
+ * @note The pointer extrapolation must reference a writable double.
+ * @note The estimate d1 must be calculated using step size h/2.
+ * @note The estimate d2 must be calculated using step size h.
+ * @note Both estimates must have a leading error term proportional to h^(2*k).
+ * @note The calculated derivative is stored in extrapolation.
+ * @note Outputs remain unchanged on failure.
  *
- * Requirements:
- *   - extrapolation references a writable double.
- *   - d1 is calculated using step size h/2.
- *   - d2 is calculated using step size h.
- *   - Both estimates have a leading error term proportional to h^(2*k).
- *
- * Outputs:
- *   extrapolation contains the calculated derivative.
- * 
- *   Outputs remain unchanged on failure.
- *
- * Returns:
- *   NUMERICAL_STATUS_SUCCESS on success.
- *   NUMERICAL_STATUS_INVALID_ARGUMENT if an argument is invalid.
- *   NUMERICAL_STATUS_NUMERICAL_FAILURE if the computed derivative is non-finite.
+ * @return NUMERICAL_STATUS_SUCCESS on success.
+ * @return NUMERICAL_STATUS_INVALID_ARGUMENT if an argument is invalid.
+ * @return NUMERICAL_STATUS_NUMERICAL_FAILURE if the computed derivative
+ *         is non-finite.
  */
 numerical_status romberg(
   double d1,

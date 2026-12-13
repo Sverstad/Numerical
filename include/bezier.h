@@ -7,44 +7,28 @@
 
 
 
-/*
- * Function:  bernstein
- * --------------------
- * Computes a cubic 2D Bezier curve using the Bernstein polynomial representation.
+/**
+ * @brief Computes a cubic 2D Bezier curve using the Bernstein polynomial.
  *
- * Parameters:
- *   matrix:
- *     Control-point matrix. Each row contains four 2D control points in the following order:
- *       {x0, y0, x1, y1, x2, y2, x3, y3}
+ * Each segment is sampled independently over the interval [0, 1].
+ * Adjacent segments sharing an endpoint produce duplicate samples.
  *
- *   n:
- *     Number of segments for the Bezier curve. Must be greater than zero.
+ * @param matrix  Control-point matrix containing n rows of 8 elements:
+ *                {x0, y0, x1, y1, x2, y2, x3, y3}.
+ * @param n       Number of Bezier segments. Must be greater than zero.
+ * @param samples Number of samples per segment. Must be at least two.
+ * @param xp      Output array of length n * samples for X coordinates.
+ * @param yp      Output array of length n * samples for Y coordinates.
  *
- *   samples:
- *     Number of samples generated per segment. Must be at least two.
- *     Each segment is sampled independently.
- *     Samples are uniformly distributed over t in [0, 1] including endpoints.
- *     Adjacent segments sharing an endpoint produce duplicate samples at their shared boundary.
+ * @note Samples are uniformly distributed over [0, 1], including endpoints.
+ * @note Each segment occupies a contiguous block of samples elements.
+ * @note The memory regions occupied by the input and output arrays must not
+ *       overlap.
+ * @note All pointers must reference valid memory regions of sufficient size.
+ * @note Outputs remain unchanged on failure.
  *
- *   xp, yp:
- *     Output arrays of length n * samples.
- *     Each segment occupies a contiguous block of samples elements.
- *
- * Requirements:
- *   - matrix, xp and yp must reference valid memory regions of sufficient size.
- *   - matrix must reference an array of n rows, and each row of length 8.
- *   - xp and yp must reference arrays of n * samples elements.
- *   - The memory regions occupied by matrix, xp and yp must not overlap.
- *
- * Outputs:
- *   xp contains the sampled X coordinates.
- *   yp contains the sampled Y coordinates.
- *
- *   Outputs remain unchanged on failure.
- *
- * Returns:
- *   NUMERICAL_STATUS_SUCCESS on success.
- *   NUMERICAL_STATUS_INVALID_ARGUMENT if an argument is invalid.
+ * @return NUMERICAL_STATUS_SUCCESS on success.
+ * @return NUMERICAL_STATUS_INVALID_ARGUMENT if an argument is invalid.
  */
 numerical_status bernstein(
   const double (*matrix)[8],
@@ -56,45 +40,29 @@ numerical_status bernstein(
 
 
 
-/*
- * Function:  space_bernstein
- * --------------------------
- * Computes a 3D cubic Bezier space curve using the Bernstein polynomial representation.
+/**
+ * @brief Computes a cubic 3D Bezier curve using the Bernstein polynomial.
  *
- * Parameters:
- *   matrix:
- *     Control-point matrix. Each row contains four 3D control points in the following order:
- *       {x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3}
+ * Each segment is sampled independently over the interval [0, 1].
+ * Adjacent segments sharing an endpoint produce duplicate samples.
  *
- *   n:
- *     Number of segments for the Bezier curve. Must be greater than zero.
+ * @param matrix  Control-point matrix containing n rows of 12 elements:
+ *                {x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3}.
+ * @param n       Number of Bezier segments. Must be greater than zero.
+ * @param samples Number of samples per segment. Must be at least two.
+ * @param xp      Output array of length n * samples for X coordinates.
+ * @param yp      Output array of length n * samples for Y coordinates.
+ * @param zp      Output array of length n * samples for Z coordinates.
  *
- *   samples:
- *     Number of samples generated per segment. Must be at least two.
- *     Each segment is sampled independently.
- *     Samples are uniformly distributed over t in [0, 1] including endpoints.
- *     Adjacent segments sharing an endpoint produce duplicate samples at their shared boundary.
+ * @note Samples are uniformly distributed over [0, 1], including endpoints.
+ * @note Each segment occupies a contiguous block of samples elements.
+ * @note The memory regions occupied by the input and output arrays must not
+ *       overlap.
+ * @note All pointers must reference valid memory regions of sufficient size.
+ * @note Outputs remain unchanged on failure.
  *
- *   xp, yp, zp:
- *     Output arrays of length n * samples.
- *     Each segment occupies a contiguous block of samples elements.
- *
- * Requirements:
- *   - matrix, xp, yp and zp must reference valid memory regions of sufficient size.
- *   - matrix must reference an array of n rows, and each row of length 12.
- *   - xp, yp and zp must reference arrays of n * samples elements.
- *   - The memory regions occupied by matrix, xp, yp and zp must not overlap.
- *
- * Outputs:
- *   xp contains the sampled X coordinates.
- *   yp contains the sampled Y coordinates.
- *   zp contains the sampled Z coordinates.
- *
- *   Outputs remain unchanged on failure.
- *
- * Returns:
- *   NUMERICAL_STATUS_SUCCESS on success.
- *   NUMERICAL_STATUS_INVALID_ARGUMENT if an argument is invalid.
+ * @return NUMERICAL_STATUS_SUCCESS on success.
+ * @return NUMERICAL_STATUS_INVALID_ARGUMENT if an argument is invalid.
  */
 numerical_status space_bernstein(
   const double (*matrix)[12],
@@ -107,44 +75,28 @@ numerical_status space_bernstein(
 
 
 
-/*
- * Function:  de_casteljau
- * -----------------------
- * Computes a cubic 2D Bezier curve using De Casteljau's algorithm.
+/**
+ * @brief Computes a cubic 2D Bezier curve using De Casteljau's algorithm.
  *
- * Parameters:
- *   matrix:
- *     Control-point matrix. Each row contains four 2D control points in the following order:
- *       {x0, y0, x1, y1, x2, y2, x3, y3}
+ * Each segment is sampled independently over the interval [0, 1].
+ * Adjacent segments sharing an endpoint produce duplicate samples.
  *
- *   n:
- *     Number of segments for the Bezier curve. Must be greater than zero.
+ * @param matrix  Control-point matrix containing n rows of 8 elements:
+ *                {x0, y0, x1, y1, x2, y2, x3, y3}.
+ * @param n       Number of Bezier segments. Must be greater than zero.
+ * @param samples Number of samples per segment. Must be at least two.
+ * @param xp      Output array of length n * samples for X coordinates.
+ * @param yp      Output array of length n * samples for Y coordinates.
  *
- *   samples:
- *     Number of samples generated per segment. Must be at least two.
- *     Each segment is sampled independently.
- *     Samples are uniformly distributed over t in [0, 1] including endpoints.
- *     Adjacent segments sharing an endpoint produce duplicate samples at their shared boundary.
+ * @note Samples are uniformly distributed over [0, 1], including endpoints.
+ * @note Each segment occupies a contiguous block of samples elements.
+ * @note The memory regions occupied by the input and output arrays must not
+ *       overlap.
+ * @note All pointers must reference valid memory regions of sufficient size.
+ * @note Outputs remain unchanged on failure.
  *
- *   xp, yp:
- *     Output arrays of length n * samples.
- *     Each segment occupies a contiguous block of samples elements.
- *
- * Requirements:
- *   - matrix, xp and yp must reference valid memory regions of sufficient size.
- *   - matrix must reference an array of n rows, and each row of length 8.
- *   - xp and yp must reference arrays of n * samples elements.
- *   - The memory regions occupied by matrix, xp and yp must not overlap.
- *
- * Outputs:
- *   xp contains the sampled X coordinates.
- *   yp contains the sampled Y coordinates.
- *
- *   Outputs remain unchanged on failure.
- *
- * Returns:
- *   NUMERICAL_STATUS_SUCCESS on success.
- *   NUMERICAL_STATUS_INVALID_ARGUMENT if an argument is invalid.
+ * @return NUMERICAL_STATUS_SUCCESS on success.
+ * @return NUMERICAL_STATUS_INVALID_ARGUMENT if an argument is invalid.
  */
 numerical_status de_casteljau(
   const double (*matrix)[8],
@@ -156,45 +108,29 @@ numerical_status de_casteljau(
 
 
 
-/*
- * Function:  space_de_casteljau
- * -----------------------------
- * Computes a 3D cubic Bezier space curve using De Casteljau's algorithm.
+/**
+ * @brief Computes a cubic 3D Bezier curve using De Casteljau's algorithm.
  *
- * Parameters:
- *   matrix:
- *     Control-point matrix. Each row contains four 3D control points in the following order:
- *       {x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3}
+ * Each segment is sampled independently over the interval [0, 1].
+ * Adjacent segments sharing an endpoint produce duplicate samples.
  *
- *   n:
- *     Number of segments for the Bezier curve. Must be greater than zero.
+ * @param matrix  Control-point matrix containing n rows of 12 elements:
+ *                {x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3}.
+ * @param n       Number of Bezier segments. Must be greater than zero.
+ * @param samples Number of samples per segment. Must be at least two.
+ * @param xp      Output array of length n * samples for X coordinates.
+ * @param yp      Output array of length n * samples for Y coordinates.
+ * @param zp      Output array of length n * samples for Z coordinates.
  *
- *   samples:
- *     Number of samples generated per segment. Must be at least two.
- *     Each segment is sampled independently.
- *     Samples are uniformly distributed over t in [0, 1] including endpoints.
- *     Adjacent segments sharing an endpoint produce duplicate samples at their shared boundary.
+ * @note Samples are uniformly distributed over [0, 1], including endpoints.
+ * @note Each segment occupies a contiguous block of samples elements.
+ * @note The memory regions occupied by the input and output arrays must not
+ *       overlap.
+ * @note All pointers must reference valid memory regions of sufficient size.
+ * @note Outputs remain unchanged on failure.
  *
- *   xp, yp, zp:
- *     Output arrays of length n * samples.
- *     Each segment occupies a contiguous block of samples elements.
- *
- * Requirements:
- *   - matrix, xp, yp and zp must reference valid memory regions of sufficient size.
- *   - matrix must reference an array of n rows, and each row of length 12.
- *   - xp, yp and zp must reference arrays of n * samples elements.
- *   - The memory regions occupied by matrix, xp, yp and zp must not overlap.
- *
- * Outputs:
- *   xp contains the sampled X coordinates.
- *   yp contains the sampled Y coordinates.
- *   zp contains the sampled Z coordinates.
- *
- *   Outputs remain unchanged on failure.
- *
- * Returns:
- *   NUMERICAL_STATUS_SUCCESS on success.
- *   NUMERICAL_STATUS_INVALID_ARGUMENT if an argument is invalid.
+ * @return NUMERICAL_STATUS_SUCCESS on success.
+ * @return NUMERICAL_STATUS_INVALID_ARGUMENT if an argument is invalid.
  */
 numerical_status space_de_casteljau(
   const double (*matrix)[12],

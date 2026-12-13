@@ -1,3 +1,19 @@
+"""
+Numerical methods library.
+--------------------------
+
+Provides numerical methods for:
+- Bezier curves
+- Numerical differentiation
+- Richardson and Romberg extrapolation
+- Polynomial interpolation
+- Linear algebra and matrix decompositions
+- Ordinary differential equations
+- Numerical integration
+"""
+
+
+
 from .core import (
   NumericalError
 )

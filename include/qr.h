@@ -7,46 +7,29 @@
 
 
 
-/*
- * Function:  qr_decomposition 
- * ---------------------------
- * Computes the QR decomposition of an n by m matrix A
- * 
- * Parameters:
- *   n:
- *     Dimensions of the A matrix.
- * 
- *   m:
- *     Dimensions of the A matrix.
+/**
+ * @brief Computes the QR decomposition of an n by m matrix A.
  *
- *   A:
- *     An n by m matrix to be decomposed.
- * 
- *   Q:
- *     A n by m matrix.
- * 
- *   R:
- *     A m by m matrix.
- * 
- * Requirements:
- *   n >= m
- *   m > 0
- *   A, Q, and R must reference valid, appropriately sized arrays
- *   The memory regions occupied by A, Q, and R do not overlap
- * 
- * Outputs:
- *   Q is n by m
- *   R is m by m
- * 
- *   Outputs remain unchanged on failure.
- * 
- * Returns:
- *   NUMERICAL_STATUS_SUCCESS on success.
- *   NUMERICAL_STATUS_INVALID_ARGUMENT if an argument is invalid.
- *   NUMERICAL_STATUS_NONFINITE_ARGUMENT if an argument is non-finite.
- *   NUMERICAL_STATUS_ALLOCATION_FAILED if allocation fails.
- *   NUMERICAL_STATUS_NUMERICAL_FAILURE on numerical failure.
-*/
+ * @param n Dimensions of the A matrix.
+ * @param m Dimensions of the A matrix.
+ * @param A An n by m matrix to be decomposed.
+ * @param Q An n by m matrix.
+ * @param R An m by m matrix.
+ *
+ * @note The value n must be greater than or equal to m.
+ * @note The value m must be greater than zero.
+ * @note The matrices A, Q and R must reference valid, appropriately sized arrays.
+ * @note The memory regions occupied by A, Q and R must not overlap.
+ * @note The output matrix Q has dimensions n by m.
+ * @note The output matrix R has dimensions m by m.
+ * @note Outputs remain unchanged on failure.
+ *
+ * @return NUMERICAL_STATUS_SUCCESS on success.
+ * @return NUMERICAL_STATUS_INVALID_ARGUMENT if an argument is invalid.
+ * @return NUMERICAL_STATUS_NONFINITE_ARGUMENT if an argument is non-finite.
+ * @return NUMERICAL_STATUS_ALLOCATION_FAILED if allocation fails.
+ * @return NUMERICAL_STATUS_NUMERICAL_FAILURE on numerical failure.
+ */
 numerical_status qr_decomposition(
   size_t n,
   size_t m,
@@ -57,49 +40,33 @@ numerical_status qr_decomposition(
 
 
 
-/*
- * Function:  qr_least_squares 
- * ---------------------------
- * Computes the least squares solution for an n by m matrix A
- * and an n element vector b using QR decomposition
- * 
- * Parameters:
- *   n:
- *     Dimensions of the A matrix.
- * 
- *   m:
- *     Dimensions of the A matrix.
+/**
+ * @brief Computes the least squares solution for an n by m matrix A and
+ *        an n-element vector b using QR decomposition.
  *
- *   A:
- *     An n by m matrix.
- * 
- *   b:
- *     A vector of length n.
+ * @param n Dimensions of the A matrix.
+ * @param m Dimensions of the A matrix.
+ * @param A An n by m matrix.
+ * @param b A vector of length n.
+ * @param x Output buffer for the solution to the system.
  *
- *   x:
- *     Output buffer for the solution to the system.
- * 
- * Requirements:
- *   n >= m
- *   m > 0
- *   A is n by m
- *   b has length n
- *   x has length m
- *   The memory regions occupied by A and b must not overlap.
- *   The memory regions occupied by A and x must not overlap.
- *   The memory regions occupied by b and x may overlap.
- * 
- * Outputs:
- *   x contains m elements
- *   x remains unchanged on failure
- * 
- * Returns:
- *   NUMERICAL_STATUS_SUCCESS on success.
- *   NUMERICAL_STATUS_INVALID_ARGUMENT if an argument is invalid.
- *   NUMERICAL_STATUS_NONFINITE_ARGUMENT if an argument is non-finite.
- *   NUMERICAL_STATUS_ALLOCATION_FAILED if allocation fails.
- *   NUMERICAL_STATUS_NUMERICAL_FAILURE on numerical failure.
-*/
+ * @note The value n must be greater than or equal to m.
+ * @note The value m must be greater than zero.
+ * @note The matrix A must have dimensions n by m.
+ * @note The vector b must have length n.
+ * @note The array x must have length m.
+ * @note The memory regions occupied by A and b must not overlap.
+ * @note The memory regions occupied by A and x must not overlap.
+ * @note The memory regions occupied by b and x may overlap.
+ * @note The array x contains m elements on success.
+ * @note The output x remains unchanged on failure.
+ *
+ * @return NUMERICAL_STATUS_SUCCESS on success.
+ * @return NUMERICAL_STATUS_INVALID_ARGUMENT if an argument is invalid.
+ * @return NUMERICAL_STATUS_NONFINITE_ARGUMENT if an argument is non-finite.
+ * @return NUMERICAL_STATUS_ALLOCATION_FAILED if allocation fails.
+ * @return NUMERICAL_STATUS_NUMERICAL_FAILURE on numerical failure.
+ */
 numerical_status qr_least_squares(
   size_t n,
   size_t m,

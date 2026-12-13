@@ -7,57 +7,38 @@
 
 
 
-/*
- * Function:  sv_decomposition
- * ---------------------------
- * Computes the SVD of an n by m matrix A
- * 
- * Parameters:
- *   n:
- *     Dimensions of the A matrix.
- * 
- *   m:
- *     Dimensions of the A matrix.
- * 
- *   r:
- *     The smallest dimension of the A matrix.
+/**
+ * @brief Computes the SVD of an n by m matrix A.
  *
- *   A:
- *     An n by m matrix to be decomposed.
- * 
- *   U:
- *     A n by r matrix.
- * 
- *   sigma:
- *     A vector of r elements.
- * 
- *   V:
- *     A m by r matrix.
- * 
- * Requirements:
- *   n > 0
- *   m > 0
- *   r = min(n,m)
- *   A is n by m
- *   U is n by r
- *   V is m by r
- *   sigma contains r elements
- *   The memory regions occupied by A, U, sigma, and V do not overlap
- * 
- * Outputs:
- *   U is n by r
- *   sigma contains r elements
- *   V is m by r
- * 
- *   Outputs remain unchanged on failure.
- * 
- * Returns:
- *   NUMERICAL_STATUS_SUCCESS on success.
- *   NUMERICAL_STATUS_INVALID_ARGUMENT if an argument is invalid.
- *   NUMERICAL_STATUS_NONFINITE_ARGUMENT if an argument is non-finite.
- *   NUMERICAL_STATUS_ALLOCATION_FAILED if allocation fails.
- *   NUMERICAL_STATUS_NUMERICAL_FAILURE on numerical failure.
-*/
+ * @param n         Dimensions of the A matrix.
+ * @param m         Dimensions of the A matrix.
+ * @param r         The smallest dimension of the A matrix.
+ * @param A         An n by m matrix to be decomposed.
+ * @param U         An n by r matrix.
+ * @param sigma     A vector of r elements.
+ * @param V         An m by r matrix.
+ * @param max_sweeps Maximum number of sweeps.
+ *
+ * @note The value n must be greater than zero.
+ * @note The value m must be greater than zero.
+ * @note The value r must equal min(n, m).
+ * @note The value max_sweeps must be positive.
+ * @note The matrix A must have dimensions n by m.
+ * @note The matrix U must have dimensions n by r.
+ * @note The matrix V must have dimensions m by r.
+ * @note The vector sigma must contain r elements.
+ * @note The memory regions occupied by A, U, sigma and V must not overlap.
+ * @note The output matrix U has dimensions n by r.
+ * @note The output vector sigma contains r elements.
+ * @note The output matrix V has dimensions m by r.
+ * @note Outputs remain unchanged on failure.
+ *
+ * @return NUMERICAL_STATUS_SUCCESS on success.
+ * @return NUMERICAL_STATUS_INVALID_ARGUMENT if an argument is invalid.
+ * @return NUMERICAL_STATUS_NONFINITE_ARGUMENT if an argument is non-finite.
+ * @return NUMERICAL_STATUS_ALLOCATION_FAILED if allocation fails.
+ * @return NUMERICAL_STATUS_NUMERICAL_FAILURE on numerical failure.
+ */
 numerical_status sv_decomposition(
   size_t n,
   size_t m,
@@ -71,49 +52,33 @@ numerical_status sv_decomposition(
 
 
 
-/*
- * Function:  sv_least_squares
- * ---------------------------
- * Computes the least squares solution for an n by m matrix A
- * and an n element vector b using SVD
- * 
- * Parameters:
- *   n:
- *     Dimensions of the A matrix.
- * 
- *   m:
- *     Dimensions of the A matrix.
+/**
+ * @brief Computes the least squares solution for an n by m matrix A and
+ *        an n-element vector b using SVD.
  *
- *   A:
- *     An n by m matrix.
- * 
- *   b:
- *     A vector of length n.
+ * @param n Dimensions of the A matrix.
+ * @param m Dimensions of the A matrix.
+ * @param A An n by m matrix.
+ * @param b A vector of length n.
+ * @param x Output buffer for the solution to the system.
  *
- *   x:
- *     Output buffer for the solution to the system.
- * 
- * Requirements:
- *   n >= m
- *   m > 0
- *   A is n by m
- *   b has length n
- *   x has length m
- *   The memory regions occupied by A and b must not overlap.
- *   The memory regions occupied by A and x must not overlap.
- *   The memory regions occupied by b and x may overlap.
- * 
- * Outputs:
- *   x contains m elements
- *   x remains unchanged on failure
- * 
- * Returns:
- *   NUMERICAL_STATUS_SUCCESS on success.
- *   NUMERICAL_STATUS_INVALID_ARGUMENT if an argument is invalid.
- *   NUMERICAL_STATUS_NONFINITE_ARGUMENT if an argument is non-finite.
- *   NUMERICAL_STATUS_ALLOCATION_FAILED if allocation fails.
- *   NUMERICAL_STATUS_NUMERICAL_FAILURE on numerical failure.
-*/
+ * @note The value n must be greater than or equal to m.
+ * @note The value m must be greater than zero.
+ * @note The matrix A must have dimensions n by m.
+ * @note The vector b must have length n.
+ * @note The array x must have length m.
+ * @note The memory regions occupied by A and b must not overlap.
+ * @note The memory regions occupied by A and x must not overlap.
+ * @note The memory regions occupied by b and x may overlap.
+ * @note The array x contains m elements on success.
+ * @note The output x remains unchanged on failure.
+ *
+ * @return NUMERICAL_STATUS_SUCCESS on success.
+ * @return NUMERICAL_STATUS_INVALID_ARGUMENT if an argument is invalid.
+ * @return NUMERICAL_STATUS_NONFINITE_ARGUMENT if an argument is non-finite.
+ * @return NUMERICAL_STATUS_ALLOCATION_FAILED if allocation fails.
+ * @return NUMERICAL_STATUS_NUMERICAL_FAILURE on numerical failure.
+ */
 numerical_status sv_least_squares(
   size_t n,
   size_t m,
