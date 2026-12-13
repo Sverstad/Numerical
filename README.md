@@ -58,61 +58,143 @@ python -m venv .venv
 make install python=.venv/bin/python
 ```
 
-## Usage
+## Examples
 
-The Python interface is exposed through the `numerical` package.
+The examples below use the top-level `numerical` package. NumPy arrays are used for matrix and vector inputs.
 
-### Interpolation
+### Bézier curves
 
-The interpolation function supports Newton and Lagrange polynomial interpolation.
+A 2D Bézier segment is defined by four control points. Each row of `matrix` contains the eight coordinate values for one segment.
+
+```python
+import numerical
+
+matrix = [[0.0, 0.0, 1.0, 2.0, 2.0, 2.0, 3.0, 0.0]]
+x, y = numerical.bezier(matrix, samples=50, method="bernstein")
+
+print(x)
+print(y)
+```
+
+For a 3D curve, provide three coordinates per control point and set `dimensions=3`:
+
+```python
+import numerical
+
+matrix = [[
+    0.0, 0.0, 0.0,
+    1.0, 2.0, 3.0,
+    2.0, 2.0, 3.0,
+    3.0, 0.0, 0.0
+]]
+
+x, y, z = numerical.bezier(
+    matrix,
+    samples=50,
+    method="de_casteljau",
+    dimensions=3
+)
+```
+
+### Numerical differentiation
+
+`first_derivative()` and `second_derivative()` approximate derivatives at a point using a three-point formula. The step size `h` must be positive.
+
+```python
+import numerical
+
+f = lambda x: x**3
+x = 2.0
+h = 1e-4
+
+first = numerical.first_derivative(f, x, h)
+second = numerical.second_derivative(f, x, h)
+
+print(first)
+print(second)
+```
+
+### Extrapolation
+
+Richardson and Romberg extrapolation combine estimates computed at different step sizes. In this example, trapezoidal estimates are computed using `n` and `2*n` subintervals. For the trapezoidal rule, the leading error is proportional to the square of the step size, so `k=1` is used with `romberg()`.
+
+```python
+import numerical
+
+f = lambda x: x**2
+coarse = numerical.quadrature(f, n=10, a=0.0, b=1.0, method="trapez")
+fine = numerical.quadrature(f, n=20, a=0.0, b=1.0, method="trapez")
+
+richardson_result = numerical.richardson(fine, coarse)
+romberg_result = numerical.romberg(fine, coarse, k=1)
+
+print(richardson_result)
+print(romberg_result)
+```
+
+### Polynomial interpolation
+
+`interpolation()` evaluates the interpolating polynomial at uniformly spaced points over the interval covered by `x`. Both Newton and Lagrange methods are supported.
+
+```python
+import numerical
+
+x = [0.0, 1.0, 2.0]
+y = [0.0, 1.0, 4.0]
+
+values = numerical.interpolation(x, y, samples=5, method="newton")
+print(values)
+```
+
+`chebyshev_nodes()` generates ascending Chebyshev nodes strictly inside the specified interval. They can be used as interpolation points:
+
+```python
+import numerical
+
+x = numerical.chebyshev_nodes(-1.0, 1.0, n=5)
+y = x**2
+
+values = numerical.interpolation(x, y, samples=20, method="lagrange")
+print(x)
+print(values)
+```
+
+### Linear algebra
+
+`lu()` returns the lower-triangular matrix `L`, upper-triangular matrix `U`, and permutation vector `perm` from an LU decomposition.
 
 ```python
 import numpy as np
 import numerical
 
-x = np.array([0.0, 1.0, 2.0])
-y = np.array([0.0, 1.0, 4.0])
+A = np.array([
+    [3.0, 1.0],
+    [1.0, 2.0]
+])
 
-result = numerical.interpolation(
-    x,
-    y,
-    samples=5,
-    method="newton"
-)
-
-print(result)
+L, U, perm = numerical.lu(A)
+print(L)
+print(U)
+print(perm)
 ```
 
-### Ordinary differential equations
-
-The ODE solver supports the Euler and fourth-order Runge–Kutta methods.
-
-The following example solves the equation \(y'=-y\), with the initial condition \(y(0)=1\), over the interval \([0,1]\).
+`lu_solver()` solves a square linear system `Ax = b` using LU decomposition:
 
 ```python
 import numpy as np
 import numerical
 
-def f(t, y):
-    return -y
+A = np.array([
+    [3.0, 1.0],
+    [1.0, 2.0]
+])
+b = np.array([9.0, 8.0])
 
-y0 = np.array([1.0])
-
-solution = numerical.ode(
-    f,
-    y0,
-    0.0,
-    1.0,
-    samples=100,
-    method="rk4"
-)
-
-t = np.linspace(0.0, 1.0, 100)
+x = numerical.lu_solver(A, b)
+print(x)
 ```
 
-### QR decomposition
-
-The QR decomposition factors a matrix into an orthogonal matrix \(Q\) and an upper triangular matrix \(R\).
+`qr()` computes the QR decomposition of a matrix with at least as many rows as columns:
 
 ```python
 import numpy as np
@@ -125,41 +207,108 @@ A = np.array([
 ])
 
 Q, R = numerical.qr(A)
-
 print(Q)
 print(R)
-
-# Reconstruct the original matrix
-print(Q @ R)
+print(Q @ R)  # Reconstruct A
 ```
 
-### Numerical integration
+`svd()` returns the thin singular value decomposition `(U, sigma, V)`, where `sigma` contains the singular values:
 
-The quadrature function supports the composite trapezoidal rule and Simpson's 1/3 rule.
+```python
+import numpy as np
+import numerical
+
+A = np.array([
+    [1.0, 2.0],
+    [3.0, 4.0],
+    [5.0, 6.0]
+])
+
+U, sigma, V = numerical.svd(A)
+A_reconstructed = U @ np.diag(sigma) @ V.T
+
+print(sigma)
+print(A_reconstructed)
+```
+
+`least_squares()` computes a least-squares solution for an overdetermined system. The method can be `"lu"`, `"qr"`, or `"svd"`.
+
+```python
+import numpy as np
+import numerical
+
+A = np.array([
+    [1.0, 0.0],
+    [1.0, 1.0],
+    [1.0, 2.0]
+])
+b = np.array([1.0, 3.0, 5.0])
+
+x = numerical.least_squares(A, b, method="qr")
+print(x)
+```
+
+### Ordinary differential equations
+
+The ODE solver supports Euler and fourth-order Runge–Kutta methods. The following example solves `y' = -y` with initial condition `y(0) = 1` over `[0, 1]`. The returned array has one row per sample and one column per solution component.
 
 ```python
 import numerical
 
-def f(x):
-    return x**2
+def f(t, y):
+    return -y
 
-result = numerical.quadrature(
+solution = numerical.ode(
     f,
-    n=100,
+    y0=[1.0],
     a=0.0,
     b=1.0,
-    method="simpsons"
+    samples=100,
+    method="rk4"
+)
+print(solution[-1])  # Approximation at t = 1
+```
+
+### Numerical integration
+
+`quadrature()` computes a definite integral using either the composite trapezoidal rule (`"trapez"`) or Simpson's 1/3 rule (`"simpsons"`). Simpson's rule requires an even number of subintervals.
+
+```python
+import numerical
+
+f = lambda x: x**2
+
+trapezoidal = numerical.quadrature(
+    f, n=100, a=0.0, b=1.0, method="trapez"
+)
+simpsons = numerical.quadrature(
+    f, n=100, a=0.0, b=1.0, method="simpsons"
 )
 
-print(result)
+print(trapezoidal)
+print(simpsons)
+```
+
+### Handling native errors
+
+If a native numerical routine reports a failure, the Python interface raises `NumericalError`. Invalid Python arguments raise standard exceptions such as `TypeError` or `ValueError`.
+
+```python
+import numerical
+
+try:
+    result = numerical.lu_solver([[3.0, 1.0], [1.0, 2.0]], [9.0, 8.0])
+except numerical.NumericalError as error:
+    print(f"Numerical operation failed: {error}")
 ```
 
 ## Python API
 
 The following functions are exposed through the top-level `numerical` package.
 
-| Function | Description |
+| Function or class | Description |
 |---|---|
+| `NumericalError` | Exception raised when a native numerical routine fails. |
 | `bezier()` | Computes Bézier curves using the Bernstein or De Casteljau algorithm. |
 | `first_derivative()` | Approximates the first derivative using a three-point method. |
 | `second_derivative()` | Approximates the second derivative using a three-point method. |
