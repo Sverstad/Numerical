@@ -14,6 +14,7 @@ SOURCES := $(wildcard $(SRC_DIR)/*.c)
 OBJECTS = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SOURCES))
 DEPS = $(OBJECTS:.o=.d) $(patsubst $(TEST_DIR)/%.c,$(TEST_BUILD_DIR)/%.d,$(TEST_SOURCES))
 
+TEST_TIMEOUT_MS ?= 5000
 TEST_DIR = test/c
 TEST_BUILD_DIR = $(BUILD_DIR)/test
 TEST_CFLAGS := $(CFLAGS) -I$(TEST_DIR)/internal
@@ -166,7 +167,7 @@ $(TEST_RUNNER): $(TEST_RUNNER_SOURCE)
 
 test-c: $(TEST_RUNNER) $(TEST_EXECUTABLES)
 	@echo. & echo $(YELLOW)[TEST]$(RESET) Running test suite... & echo.
-	@$(TEST_RUNNER) $(TEST_EXECUTABLES)
+	@$(TEST_RUNNER) --timeout $(TEST_TIMEOUT_MS) $(TEST_EXECUTABLES)
 
 else
 
@@ -186,7 +187,7 @@ test-c: $(TEST_RUNNER) $(TEST_EXECUTABLES)
 	@echo
 	@echo "$(YELLOW)[TEST]$(RESET) Running C test suite..."
 	@echo
-	@$(TEST_RUNNER) $(TEST_EXECUTABLES)
+	@$(TEST_RUNNER) --timeout $(TEST_TIMEOUT_MS) $(TEST_EXECUTABLES)
 
 endif
 

@@ -6,6 +6,10 @@
 #include <math.h>
 #include <string.h>
 #include <time.h>
+#include <errno.h>
+#include <limits.h>
+
+static unsigned long timeout_ms = 5000;
 
 #ifdef _WIN32
 #include <windows.h>
@@ -13,7 +17,8 @@
 #include <unistd.h>
 #include <sys/types.h>
 #include <sys/wait.h>
-#include <errno.h>
+#include <signal.h>
+#include <poll.h>
 #endif
 
 
@@ -169,6 +174,10 @@ static void print_test_result(
       break;
 
     case TEST_FAILED:
+      if (result.message[0] != '\0') {
+        printf("\033[31m[FAIL]\033[0m  %-30s| %s\n", name, result.message);
+        break;
+      }
       printf(
         "\033[31m[FAIL]\033[0m  %-30s| (%.2f ms)\n",
         name, result.elapsed_time * 1000.0
@@ -426,13 +435,25 @@ static TestResult run_test(const char *path) {
   int failed_assertions = 0;
   double elapsed_time = 0.0;
 
+  ULONGLONG start = GetTickCount64();
   for (;;) {
+    if (GetTickCount64() - start >= timeout_ms) goto timed_out;
+    DWORD available = 0;
+    if (!PeekNamedPipe(pipe_read, NULL, 0, NULL, &available, NULL)) {
+      DWORD error = GetLastError();
+      if (error != ERROR_BROKEN_PIPE) {
+        windows_error(&result, "PeekNamedPipe", error);
+        read_error = true;
+      }
+      break;
+    }
+    if (available == 0) { Sleep(1); continue; }
     DWORD bytes_read = 0;
 
     BOOL success = ReadFile(
       pipe_read,
       buffer,
-      (DWORD)sizeof(buffer),
+      available < sizeof(buffer) ? available : (DWORD)sizeof(buffer),
       &bytes_read,
       NULL
     );
@@ -507,12 +528,12 @@ static TestResult run_test(const char *path) {
     invalid_output = true;
   }
 
-  CloseHandle(pipe_read);
-
+  ULONGLONG elapsed = GetTickCount64() - start;
   DWORD wait_status = WaitForSingleObject(
-    process.hProcess,
-    INFINITE
+    process.hProcess, elapsed >= timeout_ms ? 0 : (DWORD)(timeout_ms - elapsed)
   );
+  if (wait_status == WAIT_TIMEOUT) goto timed_out;
+  CloseHandle(pipe_read);
 
   if (wait_status != WAIT_OBJECT_0) {
     if (wait_status == WAIT_FAILED) {
@@ -604,6 +625,19 @@ static TestResult run_test(const char *path) {
   result.elapsed_time = elapsed_time;
 
   return result;
+
+timed_out:
+  if (TerminateProcess(process.hProcess, 1) ||
+      WaitForSingleObject(process.hProcess, 0) == WAIT_OBJECT_0) {
+    WaitForSingleObject(process.hProcess, INFINITE);
+    result.outcome = TEST_FAILED;
+    strcpy(result.message, "Timed out");
+  } else {
+    windows_error(&result, "TerminateProcess", GetLastError());
+  }
+  CloseHandle(pipe_read);
+  CloseHandle(process.hProcess);
+  return result;
 }
 
 #else
@@ -670,83 +704,125 @@ static TestResult run_test(const char *path) {
 
   close(pipefd[1]);
 
-  FILE *stream = fdopen(pipefd[0], "r");
-
-  if (stream == NULL) {
-    snprintf(
-      result.message, sizeof(result.message),
-      "fdopen: %s", strerror(errno)
-    );
-
-    close(pipefd[0]);
-
-    while (waitpid(pid, NULL, 0) == -1 && errno == EINTR) {
-    }
-
-    return result;
-  }
-
-  char *line = NULL;
-  size_t capacity = 0;
-
-  bool stats_received = false;
-  bool duplicate_stats = false;
-  bool invalid_output = false;
-
-  int assertions = 0;
-  int failed_assertions = 0;
+  char buffer[4096], line[256];
+  size_t line_length = 0;
+  bool line_overflow = false, stats_received = false;
+  bool duplicate_stats = false, invalid_output = false;
+  int assertions = 0, failed_assertions = 0;
   double elapsed_time = 0.0;
-
-  while (getline(&line, &capacity, stream) != -1) {
-    int a, f;
-    double t;
-
-    if (parse_stats(line, &a, &f, &t)) {
-      if (stats_received) {
-        duplicate_stats = true;
-      } else {
-        assertions = a;
-        failed_assertions = f;
-        elapsed_time = t;
-        stats_received = true;
+  int status;
+  bool eof = false;
+  struct timespec start, now;
+  if (clock_gettime(CLOCK_MONOTONIC, &start) != 0) {
+    snprintf(result.message, sizeof(result.message), "clock_gettime: %s", strerror(errno));
+    goto cleanup;
+  }
+  for (;;) {
+    if (clock_gettime(CLOCK_MONOTONIC, &now) != 0) {
+      snprintf(result.message, sizeof(result.message), "clock_gettime: %s", strerror(errno));
+      goto cleanup;
+    }
+    double ms = (now.tv_sec - start.tv_sec) * 1000.0 +
+                (now.tv_nsec - start.tv_nsec) / 1e6;
+    if (ms >= timeout_ms) {
+      result.outcome = TEST_FAILED;
+      strcpy(result.message, "Timed out");
+      goto cleanup;
+    }
+    int delay = (timeout_ms - ms < 9.0) ? (int)(timeout_ms - ms + 1.0) : 10;
+    if (eof) {
+      pid_t waited = waitpid(pid, &status, WNOHANG);
+      if (waited == pid) break;
+      if (waited == -1 && errno != EINTR) {
+        snprintf(result.message, sizeof(result.message), "waitpid: %s", strerror(errno));
+        close(pipefd[0]);
+        return result;
       }
-    } else if (strcmp(line, "\n") != 0) {
-      invalid_output = true;
+      poll(NULL, 0, delay);
+      continue;
+    }
+    struct pollfd fd = { .fd = pipefd[0], .events = POLLIN };
+    int ready = poll(&fd, 1, delay);
+    if (ready == 0 || (ready < 0 && errno == EINTR)) continue;
+    if (ready < 0) {
+      snprintf(result.message, sizeof(result.message), "poll: %s", strerror(errno));
+      goto cleanup;
+    }
+    ssize_t n = read(pipefd[0], buffer, sizeof(buffer));
+    if (n < 0 && errno == EINTR) continue;
+    if (n < 0) {
+      snprintf(result.message, sizeof(result.message), "read: %s", strerror(errno));
+      goto cleanup;
+    }
+    if (n == 0) { eof = true; continue; }
+    size_t bytes_read = (size_t)n;
+    for (size_t i = 0; i < bytes_read; i++) {
+      char c = buffer[i];
+
+      if (c == '\n') {
+        if (!line_overflow) {
+          if (
+            line_length > 0 &&
+            line[line_length - 1] == '\r'
+          ) {
+            line_length--;
+          }
+
+          line[line_length] = '\0';
+
+          if (line_length > 0) {
+            int a, f;
+            double t;
+
+            if (parse_stats(line, &a, &f, &t)) {
+              if (stats_received) {
+                duplicate_stats = true;
+              } else {
+                assertions = a;
+                failed_assertions = f;
+                elapsed_time = t;
+                stats_received = true;
+              }
+            } else {
+              invalid_output = true;
+            }
+          }
+        }
+
+        line_length = 0;
+        line_overflow = false;
+
+      } else if (c == '\0') {
+        invalid_output = true;
+        line_overflow = true;
+
+      } else if (!line_overflow) {
+        if (line_length < sizeof(line) - 1) {
+          line[line_length++] = c;
+        } else {
+          invalid_output = true;
+          line_overflow = true;
+        }
+      }
     }
   }
 
-  bool read_error = ferror(stream) != 0;
+  if (line_length > 0 || line_overflow) invalid_output = true;
+  close(pipefd[0]);
+  goto completed;
 
-  if (read_error) {
-    snprintf(
-      result.message, sizeof(result.message),
-      "getline: %s", strerror(errno)
-    );
-  }
-
-  free(line);
-  fclose(stream);
-
-  int status;
-  pid_t waited;
-
-  do {
-    waited = waitpid(pid, &status, 0);
-  } while (waited == -1 && errno == EINTR);
-
-  if (waited == -1) {
-    snprintf(
-      result.message, sizeof(result.message),
-      "waitpid: %s", strerror(errno)
-    );
-
+cleanup:
+  if (kill(pid, SIGKILL) == -1 && errno != ESRCH) {
+    result.outcome = TEST_RUNNER_ERROR;
+    snprintf(result.message, sizeof(result.message), "kill: %s", strerror(errno));
+    close(pipefd[0]);
     return result;
   }
+  close(pipefd[0]);
+  while (waitpid(pid, NULL, 0) == -1 && errno == EINTR) {}
+  return result;
 
-  if (read_error) {
-    return result;
-  }
-
+completed:
   if (WIFSIGNALED(status)) {
     int signal_number = WTERMSIG(status);
 
@@ -839,8 +915,21 @@ static TestResult run_test(const char *path) {
 
 
 int main(int argc, char *argv[]) {
-  if (argc < 2) {
-    fprintf(stderr, "Usage: %s <test> [test ...]\n", argv[0]);
+  int first = 1;
+  if (argc > 1 && strcmp(argv[1], "--timeout") == 0) {
+    char *end;
+    errno = 0;
+    unsigned long value = argc > 2 ? strtoul(argv[2], &end, 10) : 0;
+    if (argc < 3 || argv[2][0] < '0' || argv[2][0] > '9' ||
+        *end || errno || value == 0 || value > INT_MAX) {
+      fprintf(stderr, "Invalid timeout (positive milliseconds required)\n");
+      return EXIT_FAILURE;
+    }
+    timeout_ms = value;
+    first = 3;
+  }
+  if (argc <= first) {
+    fprintf(stderr, "Usage: %s [--timeout ms] <test> [test ...]\n", argv[0]);
     return EXIT_FAILURE;
   }
 
@@ -852,7 +941,7 @@ int main(int argc, char *argv[]) {
     return EXIT_FAILURE;
   }
 
-  for (int i = 1; i < argc; i++) {
+  for (int i = first; i < argc; i++) {
     TestResult result = run_test(argv[i]);
 
     print_test_result(test_name(argv[i]), result);

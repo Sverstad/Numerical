@@ -430,6 +430,12 @@ Run only the C tests:
 make test-c
 ```
 
+Each C test executable has a default timeout of 5 seconds, which can be overridden using `TEST_TIMEOUT_MS`:
+
+```bash
+make test-c TEST_TIMEOUT_MS=10000
+```
+
 Run only the Python tests:
 
 ```bash
