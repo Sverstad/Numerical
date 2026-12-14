@@ -32,8 +32,7 @@ CLEAN_DIRS = $(BUILD_DIR) \
 	.pytest_cache \
 	numerical/__pycache__ \
 	test/python/__pycache__ \
-	numerical.egg-info \
-	dist
+	numerical.egg-info
 
 PYTHON ?= python
 
@@ -217,24 +216,31 @@ endif
 .PHONY: install uninstall
 
 ifeq ($(OS),Windows_NT)
-NULL_DEVICE = NUL
-INSTALL_WHEEL = $(PYTHON) -c "import glob, subprocess, sys; wheels = glob.glob('dist/*.whl'); sys.exit(subprocess.call([sys.executable, '-m', 'pip', 'install', '--force-reinstall', '--quiet', *wheels]) if wheels else 1)"
-else
-NULL_DEVICE = /dev/null
-INSTALL_WHEEL = $(PYTHON) -m pip install --force-reinstall --quiet dist/*.whl
-endif
 
 install: $(TARGET)
-	@echo "$(YELLOW)[BUILD]$(RESET) Building Python package..."
-	@$(PYTHON) -m build --wheel --quiet > $(NULL_DEVICE) 2>&1 && \
-	echo "$(GREEN)[BUILD]$(RESET) Successfully built the Python package" || \
-	(echo "$(RED)[BUILD]$(RESET) Failed to build the Python package" && exit 1)
-	@echo "$(YELLOW)[INSTALL]$(RESET) Installing Python package..."
-	@$(INSTALL_WHEEL) > $(NULL_DEVICE) 2>&1 && \
+	@echo $(YELLOW)[INSTALL]$(RESET) Installing package...
+	@"$(PYTHON)" -m pip install ./ > NUL && \
+	echo $(GREEN)[INSTALL]$(RESET) Successfully installed the Python package || \
+	(echo $(RED)[INSTALL]$(RESET) Failed to install the Python package && exit 1)
+
+uninstall:
+	@echo $(YELLOW)[UNINSTALL]$(RESET) Uninstalling package...
+	@"$(PYTHON)" -m pip uninstall -y numerical > NUL && \
+	echo $(GREEN)[UNINSTALL]$(RESET) Successfully uninstalled the Python package || \
+	(echo $(RED)[UNINSTALL]$(RESET) Failed to uninstall the Python package && exit 1)
+
+else
+
+install: $(TARGET)
+	@echo "$(YELLOW)[INSTALL]$(RESET) Installing package..."
+	@"$(PYTHON)" -m pip install ./ > /dev/null && \
 	echo "$(GREEN)[INSTALL]$(RESET) Successfully installed the Python package" || \
 	(echo "$(RED)[INSTALL]$(RESET) Failed to install the Python package" && exit 1)
 
 uninstall:
-	@$(PYTHON) -m pip uninstall -y numerical > $(NULL_DEVICE) 2>&1 && \
+	@echo "$(YELLOW)[UNINSTALL]$(RESET) Uninstalling package..."
+	@"$(PYTHON)" -m pip uninstall -y numerical > /dev/null && \
 	echo "$(GREEN)[UNINSTALL]$(RESET) Successfully uninstalled the Python package" || \
-	echo "$(RED)[UNINSTALL]$(RESET) Failed to uninstall the Python package"
+	(echo "$(RED)[UNINSTALL]$(RESET) Failed to uninstall the Python package" && exit 1)
+
+endif

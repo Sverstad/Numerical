@@ -28,12 +28,11 @@ print(result)  # Approximately 0.333333
 
 ## Requirements
 
-- Python 3.9 or later
-- NumPy 1.24 or later
-- Python `build` package
-- Python `pytest` package
+- Python 3.9 or later with pip
+- NumPy 1.24 or later (installed automatically)
 - GCC or another compatible C compiler
 - GNU Make
+- Python `pytest` package (only required for running tests)
 
 ## Installation
 
@@ -52,7 +51,7 @@ To build the native C library:
 make
 ```
 
-To build and install the Python package:
+To install the Python package:
 
 ```bash
 make install
@@ -78,8 +77,6 @@ On Windows:
 python -m venv .venv
 make install PYTHON=.venv/Scripts/python.exe
 ```
-
-Make sure `build` is installed in the virtual environment.
 
 ## Examples
 
