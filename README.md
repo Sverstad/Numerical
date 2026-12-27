@@ -1230,8 +1230,6 @@ A successful computation does not guarantee that the returned result is numerica
 
 **Check the domain of your function.** For differentiation and quadrature, `ctypes` can report an exception inside `f` while the call still returns a finite number. Discard the result if a callback fails. For `ode()`, a callback exception or a non-finite derivative raises `NumericalError`.
 
-**Large sample counts.** The native interpolation and ODE routines allocate temporary arrays on the stack. Very large grids can exhaust the stack and terminate the process before Python can raise an exception.
-
 ### Handling native errors
 
 The matrix below has proportional rows. LU encounters a zero pivot, so the exception handler prints the failure message.
