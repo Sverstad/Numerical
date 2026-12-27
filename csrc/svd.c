@@ -67,7 +67,7 @@ numerical_status sv_decomposition(
   }
 
   if (
-    !all_safe_allocation_size(m_work, 2, sizeof(double), sizeof sizeof *V_work) ||
+    !all_safe_allocation_size(m_work, 2, sizeof(double), sizeof *V_work) ||
     !all_safe_allocation_size(r, 2, sizeof(double), sizeof *sigma_work) ||
     !all_safe_allocation_size(n_work, 2, sizeof *B_work, sizeof *U_work)
   ) {
