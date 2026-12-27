@@ -32,31 +32,35 @@ numerical_status euler(
   size_t samples,
   double (*result)[n]
 ) {
+  numerical_status status = NUMERICAL_STATUS_INTERNAL_ERROR;
+  double h;
+  double (*result_work)[n] = NULL;
+  double *dydt = NULL;
+  double t;
+
   if (!all_nonnull(3, f, y0, result) || !isfinite(a) || !isfinite(b) || n == 0 || samples < 2) {
     return NUMERICAL_STATUS_INVALID_ARGUMENT;
   }
 
-  numerical_status status = NUMERICAL_STATUS_INTERNAL_ERROR;
-
-  double h = (b - a) / (samples - 1);
-  double result_work[samples][n];
-
+  h = (b - a) / (samples - 1);
   if (!isfinite(h)) {
     return NUMERICAL_STATUS_INVALID_ARGUMENT;
   }
-
-  double t;
-
-  double *dydt = NULL;
 
   if (!safe_allocation_size(n, sizeof *dydt)) {
     status = NUMERICAL_STATUS_ALLOCATION_FAILED;
     goto cleanup;
   }
 
-  dydt = malloc(n * sizeof *dydt);
+  if (!safe_allocation_size(samples, sizeof *result_work)) {
+    status = NUMERICAL_STATUS_ALLOCATION_FAILED;
+    goto cleanup;
+  }
 
-  if (dydt == NULL) {
+  dydt = malloc(n * sizeof *dydt);
+  result_work = malloc(samples * sizeof *result_work);
+
+  if (dydt == NULL || result_work == NULL) {
     status = NUMERICAL_STATUS_ALLOCATION_FAILED;
     goto cleanup;
   }
@@ -86,6 +90,7 @@ numerical_status euler(
   }
 
 cleanup:
+  free(result_work);
   free(dydt);
 
   return status;
@@ -102,26 +107,25 @@ numerical_status rk4(
   size_t samples,
   double (*result)[n]
 ) {
-  if (!all_nonnull(3, f, y0, result) || !isfinite(a) || !isfinite(b) || n == 0 || samples < 2) {
-    return NUMERICAL_STATUS_INVALID_ARGUMENT;
-  }
-
   numerical_status status = NUMERICAL_STATUS_INTERNAL_ERROR;
-
-  double h = (b - a) / (samples - 1);
-  double result_work[samples][n];
-
-  if (!isfinite(h)) {
-    return NUMERICAL_STATUS_INVALID_ARGUMENT;
-  }
-
+  double h;
+  double (*result_work)[n] = NULL;
   double t;
-
   double *k1 = NULL;
   double *k2 = NULL;
   double *k3 = NULL;
   double *k4 = NULL;
   double *tmp = NULL;
+
+  if (!all_nonnull(3, f, y0, result) || !isfinite(a) || !isfinite(b) || n == 0 || samples < 2) {
+    return NUMERICAL_STATUS_INVALID_ARGUMENT;
+  }
+
+  h = (b - a) / (samples - 1);
+
+  if (!isfinite(h)) {
+    return NUMERICAL_STATUS_INVALID_ARGUMENT;
+  }
 
   if (
     !all_safe_allocation_size(
@@ -134,13 +138,19 @@ numerical_status rk4(
     goto cleanup;
   }
 
+  if (!safe_allocation_size(samples, sizeof *result_work)) {
+    status = NUMERICAL_STATUS_ALLOCATION_FAILED;
+    goto cleanup;
+  }
+
+  result_work = malloc(samples * sizeof *result_work);
   k1 = malloc(n * sizeof *k1);
   k2 = malloc(n * sizeof *k2);
   k3 = malloc(n * sizeof *k3);
   k4 = malloc(n * sizeof *k4);
   tmp = malloc(n * sizeof *tmp);
 
-  if (!all_nonnull(5, k1, k2, k3, k4, tmp)) {
+  if (!all_nonnull(6, result_work, k1, k2, k3, k4, tmp)) {
     status = NUMERICAL_STATUS_ALLOCATION_FAILED;
     goto cleanup;
   }
@@ -179,6 +189,7 @@ numerical_status rk4(
   }
 
 cleanup:
+  free(result_work);
   free(k1);
   free(k2);
   free(k3);
