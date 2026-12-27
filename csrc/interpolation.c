@@ -25,10 +25,24 @@ static inline double lagrange_basis(size_t n, const double *x, size_t i, double 
 
 
 numerical_status lagrange(size_t n, const double *x, const double *y, size_t samples, double *p) {
-  if (!all_nonnull(3, x, y, p) || n == 0 || samples < 2)
-    return NUMERICAL_STATUS_INVALID_ARGUMENT;
-  
-  double p_work[samples];
+  numerical_status result = NUMERICAL_STATUS_INTERNAL_ERROR;
+  double *p_work = NULL;
+
+  if (!all_nonnull(3, x, y, p) || n == 0 || samples < 2) {
+    result = NUMERICAL_STATUS_INVALID_ARGUMENT;
+    goto cleanup;
+  }
+
+  if (!safe_allocation_size(samples, sizeof *p_work)) {
+    result = NUMERICAL_STATUS_ALLOCATION_FAILED;
+    goto cleanup;
+  }
+
+  p_work = malloc(samples * sizeof *p_work);
+  if (p_work == NULL) {
+    result = NUMERICAL_STATUS_ALLOCATION_FAILED;
+    goto cleanup;
+  }
 
   double dt = (x[n-1] - x[0]) / (samples - 1);
 
@@ -39,15 +53,22 @@ numerical_status lagrange(size_t n, const double *x, const double *y, size_t sam
     for (size_t i = 0; i < n; i++) {
       p_work[j] += y[i] * lagrange_basis(n, x, i, t);
     }
-    if (!isfinite(p_work[j]))
-      return NUMERICAL_STATUS_NUMERICAL_FAILURE;
+    if (!isfinite(p_work[j])) {
+      result = NUMERICAL_STATUS_NUMERICAL_FAILURE;
+      goto cleanup;
+    }
   }
 
   for (size_t i = 0; i < samples; i++) {
     p[i] = p_work[i];
   }
 
-  return NUMERICAL_STATUS_SUCCESS;
+  result = NUMERICAL_STATUS_SUCCESS;
+
+cleanup:
+  free(p_work);
+
+  return result;
 }
 
 
@@ -69,19 +90,24 @@ static inline void divided_differences(size_t n, const double *x, const double *
 numerical_status newton(size_t n, const double *x, const double *y, size_t samples, double *p) {
   numerical_status result = NUMERICAL_STATUS_INTERNAL_ERROR;
   double *coef = NULL;
-  double p_work[samples];
+  double *p_work = NULL;
 
-  if (!all_nonnull(3, x, y, p) || n == 0 || samples < 2)
-    return NUMERICAL_STATUS_INVALID_ARGUMENT;
+  if (!all_nonnull(3, x, y, p) || n == 0 || samples < 2) {
+    result = NUMERICAL_STATUS_INVALID_ARGUMENT;
+    goto cleanup;
+  }
 
-  if (!safe_allocation_size(n, sizeof *coef)) {
+  if (!safe_allocation_size(n, sizeof *coef) ||
+      !safe_allocation_size(samples, sizeof *p_work)
+  ) {
     result = NUMERICAL_STATUS_ALLOCATION_FAILED;
     goto cleanup;
   }
 
   coef = malloc(n * sizeof *coef);
+  p_work = malloc(samples * sizeof *p_work);
   
-  if (coef == NULL) {
+  if (coef == NULL || p_work == NULL) {
     result = NUMERICAL_STATUS_ALLOCATION_FAILED;
     goto cleanup;
   }
@@ -113,6 +139,7 @@ numerical_status newton(size_t n, const double *x, const double *y, size_t sampl
 
 cleanup:
   free(coef);
+  free(p_work);
 
   return result;
 }

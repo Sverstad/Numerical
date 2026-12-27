@@ -30,6 +30,7 @@
  * @return NUMERICAL_STATUS_SUCCESS on success.
  * @return NUMERICAL_STATUS_INVALID_ARGUMENT if an argument is invalid.
  * @return NUMERICAL_STATUS_NUMERICAL_FAILURE if a computed interpolation value is non-finite.
+ * @return NUMERICAL_STATUS_ALLOCATION_FAILED if allocation fails.
  */
 numerical_status lagrange(
   size_t n,
