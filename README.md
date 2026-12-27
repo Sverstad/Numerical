@@ -414,7 +414,7 @@ where $P$ is a permutation matrix, $L$ is a lower-triangular matrix with unit di
 At each elimination step $k$, the pivot row is selected as
 
 $$
-p=\underset{k\leq i<n}{\arg\max}\,|U_{ik}|.
+p=\underset{k\leq i\leq n-1}{\mathrm{arg\,max}}\left|U_{ik}\right|.
 $$
 
 After applying the row permutation, the elimination multipliers are computed as
@@ -582,7 +582,7 @@ The implementation uses the rank-deficiency tolerance
 $$
 \tau=
 \varepsilon_{\mathrm{mach}}n
-\max_{0\leq j<m}\|a_j\|_2,
+\max_{0\leq j\leq m-1}\lVert a_j\rVert_2,
 $$
 
 where $\varepsilon_{\mathrm{mach}}$ is the machine epsilon for double-precision floating-point arithmetic.
@@ -683,8 +683,8 @@ Otherwise, the Jacobi rotation parameters are computed as
 $$
 \begin{aligned}
 \tau&=\frac{\beta-\alpha}{2\gamma}, \\
-t&=\frac{\operatorname{copysign}(1,\tau)}
-{|\tau|+\sqrt{1+\tau^2}}, \\
+t&=\frac{\mathrm{copysign}(1,\tau)}
+{| \tau |+\sqrt{1+\tau^2}}, \\
 c&=\frac{1}{\sqrt{1+t^2}}, \\
 s&=ct.
 \end{aligned}
