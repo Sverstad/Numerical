@@ -37,13 +37,9 @@ print(result)  # Approximately 0.333333
 ## Requirements
 
 - Python 3.9 or later with pip
-
 - NumPy 1.24 or later (installed automatically)
-
-- GCC or another compatible C compiler
-
+- GCC or another GCC-compatible C11 compiler with variable-length array support (e.g. Clang)
 - GNU Make
-
 - Python `pytest` package (only required for the Python tests)
 
 ## Installation
@@ -66,6 +62,16 @@ To compile just the native library, run `make`.
 ```bash
 make
 ```
+
+The Makefile uses GCC by default. To specify another
+compatible compiler, override the `CC` Make variable.
+
+```bash
+make install CC=clang
+```
+
+If the library has already been compiled using a different
+compiler, run `make clean` before rebuilding.
 
 For installation, the Makefile uses `python` from your `PATH` by default. Set `PYTHON` to select a different interpreter.
 
